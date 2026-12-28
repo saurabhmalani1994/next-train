@@ -1,0 +1,126 @@
+{
+ "odata.metadata": "https://datamall2.mytransport.sg/ltaodataservice/v3/BusArrival",
+ "BusStopCode": "20251",
+ "Services": [
+  {
+   "ServiceNo": "176",
+   "Operator": "SMRT",
+   "NextBus": {
+    "OriginCode": "10009",
+    "DestinationCode": "45009",
+    "EstimatedArrival": "2026-12-28T17:07:21+08:00",
+    "Monitored": 1,
+    "Latitude": "1.3080153333333333",
+    "Longitude": "103.7583905",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus2": {
+    "OriginCode": "10009",
+    "DestinationCode": "45009",
+    "EstimatedArrival": "2026-12-28T17:18:06+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2812475",
+    "Longitude": "103.80214733333333",
+    "VisitNumber": "1",
+    "Load": "SDA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus3": {
+    "OriginCode": "10009",
+    "DestinationCode": "45009",
+    "EstimatedArrival": "2026-12-28T17:33:40+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2741266666666667",
+    "Longitude": "103.8240185",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   }
+  },
+  {
+   "ServiceNo": "30",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "84009",
+    "DestinationCode": "22009",
+    "EstimatedArrival": "2026-12-28T17:06:48+08:00",
+    "Monitored": 1,
+    "Latitude": "1.3129981666666667",
+    "Longitude": "103.7549013",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus2": {
+    "OriginCode": "84009",
+    "DestinationCode": "22009",
+    "EstimatedArrival": "2026-12-28T17:14:32+08:00",
+    "Monitored": 1,
+    "Latitude": "1.3012745",
+    "Longitude": "103.76833116666667",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus3": {
+    "OriginCode": "84009",
+    "DestinationCode": "22009",
+    "EstimatedArrival": "2026-12-28T17:29:55+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2780631666666667",
+    "Longitude": "103.7991245",
+    "VisitNumber": "1",
+    "Load": "LSD",
+    "Feature": "WAB",
+    "Type": "DD"
+   }
+  },
+  {
+   "ServiceNo": "78",
+   "Operator": "TTS",
+   "NextBus": {
+    "OriginCode": "29009",
+    "DestinationCode": "29009",
+    "EstimatedArrival": "2026-12-28T17:11:19+08:00",
+    "Monitored": 1,
+    "Latitude": "1.3105268333333333",
+    "Longitude": "103.7401275",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "BD"
+   },
+   "NextBus2": {
+    "OriginCode": "29009",
+    "DestinationCode": "29009",
+    "EstimatedArrival": "2026-12-28T17:35:02+08:00",
+    "Monitored": 1,
+    "Latitude": "1.3148015",
+    "Longitude": "103.76610283333334",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus3": {
+    "OriginCode": "",
+    "DestinationCode": "",
+    "EstimatedArrival": "",
+    "Monitored": 0,
+    "Latitude": "",
+    "Longitude": "",
+    "VisitNumber": "",
+    "Load": "",
+    "Feature": "",
+    "Type": ""
+   }
+  }
+ ]
+}

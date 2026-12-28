@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Singapore bus stop, one service</title>
+<link rel="stylesheet" href="train-time.css">
+</head>
+<body>
+<main>
+  <section class="station">
+    <header class="sign  ">
+      <h1>Orchard Stn/Tang Plaza</h1>
+      <div class="meta"><span>Bus stop 09047, 60 m</span><span class="state"><span class="dot half"></span>Live and scheduled</span><span>at 5:42 PM</span></div>
+      
+    </header>
+    <div class="board ">
+      <label class="field"><svg style="width:1.375rem;height:1.375rem" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg><span class="vh">Show one bus</span><input type="search" placeholder="Bus number" value="14" autocomplete="off"></label><ul>
+      <li class="row"><span class="vh">Bus 14 to</span><span class="b bus " aria-hidden="true"><span>14</span></span><div class="txt"><div class="dest">Bedok Int</div><div class="then"><span class="i"><span class="meter"><i class="on"></i><i class="on"></i><i></i></span>Standing</span><span><span class="nb">then 23 min</span></span></div></div><div class="when"><span class="n">11</span><span class="u">min</span></div></li>
+      <li class="row"><span class="vh">Bus 14e to</span><span class="b bus " aria-hidden="true"><span>14e</span></span><div class="txt"><div class="dest">Bedok Int</div><div class="then"><span class="i"><span class="meter"><i class="on"></i><i></i><i></i></span>Seats</span></div></div><div class="when"><span class="n">18</span><span class="u">min</span></div></li>
+      <li class="row"><span class="vh">Bus 143 to</span><span class="b bus " aria-hidden="true"><span>143</span></span><div class="txt"><div class="dest">Toh Guan&nbsp;Rd</div><div class="then"><span class="i"><span class="meter"><i class="on"></i><i></i><i></i></span>Seats</span><span><span class="nb">then 28 min</span></span></div></div><div class="when"><span class="n">13</span><span class="u">min</span></div></li>
+    </ul>
+    <button class="more"><span>Show all buses</span></button>
+    </div>
+  </section>
+  <p class="credit">Contains information from LTA bus and train datasets accessed on 27 December 2026 from LTA DataMall and data.gov.sg, which is made available under the terms of the <a href="https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html">Singapore Open Data Licence version 1.0</a>.</p>
+</main>
+<nav class="bar" aria-label="Actions"><div><button><svg style="width:1.375rem;height:1.375rem" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg>Stations</button><button><svg style="width:1.375rem;height:1.375rem" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2v5.5H15"/></svg>Refresh</button></div></nav>
+</body>
+</html>

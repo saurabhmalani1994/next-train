@@ -1,0 +1,29 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "train-time",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // No extra public address for each uploaded version.
+  "preview_urls": false,
+  // Keeps the Worker's own messages, which hold only a system and a status, and not each request.
+  // Traces would record the addresses that are called, and some operators take their key in the address.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false }, "traces": { "enabled": false } },
+  // Limits each client per Cloudflare location. The Worker also has its own limit and works without this.
+  "ratelimits": [{ "name": "CLIENT_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }],
+  // One object per system whose riders share calls, or per key if several systems use it. Unused until such a system's settings are there.
+  // The free plan needs the SQLite kind, which must be chosen when the class is first deployed.
+  "durable_objects": { "bindings": [{ "name": "SHARED_SYSTEM", "class_name": "SharedSystem" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SharedSystem"] }],
+  "vars": {
+    // Comma-separated web origins (scheme and host, no path) allowed to call the API.
+    // Replace before deploying, e.g. "https://your-name.github.io".
+    "ALLOWED_ORIGINS": "http://localhost:5173",
+    // The ready answers for widgets and followed stations, /v1/board, are given only if this is exactly "on". See step 11 in README.md first.
+    "BOARDS": "off",
+    // Live PATH times are fetched only if this is exactly "on". Set it to "off" if the Port Authority objects. See README.md.
+    "PATH_LIVE": "on",
+    // The same for live Muni times, which also need the key from 511.org. Set it to "off" if reading Muni's feed takes too much CPU time.
+    "MUNI_LIVE": "on"
+  }
+}

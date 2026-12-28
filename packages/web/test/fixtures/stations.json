@@ -1,0 +1,243 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-27T00:00:00Z-fixture",
+ "stations": [
+  {
+   "id": "subway:127",
+   "system": "subway",
+   "name": "Times Sq-42 St",
+   "lat": 40.75529,
+   "lon": -73.987495,
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "complex": "test:times-sq"
+  },
+  {
+   "id": "subway:725",
+   "system": "subway",
+   "name": "Times Sq-42 St",
+   "lat": 40.755477,
+   "lon": -73.987691,
+   "routes": [
+    "7"
+   ],
+   "complex": "test:times-sq"
+  },
+  {
+   "id": "subway:902",
+   "system": "subway",
+   "name": "Times Sq-42 St",
+   "lat": 40.755983,
+   "lon": -73.986229,
+   "routes": [
+    "GS"
+   ],
+   "complex": "test:times-sq"
+  },
+  {
+   "id": "subway:R16",
+   "system": "subway",
+   "name": "Times Sq-42 St",
+   "lat": 40.754672,
+   "lon": -73.986754,
+   "routes": [
+    "N",
+    "Q",
+    "R",
+    "W"
+   ],
+   "complex": "test:times-sq"
+  },
+  {
+   "id": "subway:A27",
+   "system": "subway",
+   "name": "42 St-Port Authority Bus Terminal",
+   "lat": 40.757308,
+   "lon": -73.989735,
+   "routes": [
+    "A",
+    "C",
+    "E"
+   ]
+  },
+  {
+   "id": "subway:D16",
+   "system": "subway",
+   "name": "42 St-Bryant Pk",
+   "lat": 40.754222,
+   "lon": -73.984569,
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ]
+  },
+  {
+   "id": "subway:128",
+   "system": "subway",
+   "name": "34 St-Penn Station",
+   "lat": 40.750373,
+   "lon": -73.991057,
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "id": "subway:R17",
+   "system": "subway",
+   "name": "34 St-Herald Sq",
+   "lat": 40.749567,
+   "lon": -73.98795,
+   "routes": [
+    "N",
+    "Q",
+    "R",
+    "W"
+   ],
+   "complex": "test:herald-sq"
+  },
+  {
+   "id": "subway:D17",
+   "system": "subway",
+   "name": "34 St-Herald Sq",
+   "lat": 40.749719,
+   "lon": -73.987823,
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "complex": "test:herald-sq"
+  },
+  {
+   "id": "subway:631",
+   "system": "subway",
+   "name": "Grand Central-42 St",
+   "lat": 40.751776,
+   "lon": -73.976848,
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  {
+   "id": "subway:130",
+   "system": "subway",
+   "name": "23 St",
+   "lat": 40.744081,
+   "lon": -73.995657,
+   "routes": [
+    "1"
+   ]
+  },
+  {
+   "id": "subway:A30",
+   "system": "subway",
+   "name": "23 St",
+   "lat": 40.745906,
+   "lon": -73.998041,
+   "routes": [
+    "C",
+    "E"
+   ]
+  },
+  {
+   "id": "njt:NYP",
+   "system": "njt",
+   "name": "New York Penn Station",
+   "lat": 40.75,
+   "lon": -73.992,
+   "routes": [
+    "NEC",
+    "NJCL",
+    "MOBO"
+   ]
+  },
+  {
+   "id": "njt:NWK",
+   "system": "njt",
+   "name": "Newark Penn Station",
+   "lat": 40.734753,
+   "lon": -74.164374,
+   "routes": [
+    "NEC",
+    "NJCL",
+    "RARV"
+   ]
+  },
+  {
+   "id": "njt:HOB",
+   "system": "njt",
+   "name": "Hoboken Terminal",
+   "lat": 40.734982,
+   "lon": -74.027683,
+   "routes": [
+    "MNBN",
+    "MNBTN",
+    "PASC"
+   ]
+  },
+  {
+   "id": "path:33S",
+   "system": "path",
+   "name": "33rd Street",
+   "lat": 40.749113,
+   "lon": -73.988279,
+   "routes": [
+    "HOB-33",
+    "JSQ-33"
+   ]
+  },
+  {
+   "id": "path:23S",
+   "system": "path",
+   "name": "23rd Street",
+   "lat": 40.742901,
+   "lon": -73.992828,
+   "routes": [
+    "HOB-33",
+    "JSQ-33"
+   ]
+  },
+  {
+   "id": "path:HOB",
+   "system": "path",
+   "name": "Hoboken",
+   "lat": 40.735915,
+   "lon": -74.029176,
+   "routes": [
+    "HOB-33",
+    "HOB-WTC"
+   ]
+  },
+  {
+   "id": "path:NEW",
+   "system": "path",
+   "name": "Newark",
+   "lat": 40.73454,
+   "lon": -74.16375,
+   "routes": [
+    "NWK-WTC"
+   ]
+  },
+  {
+   "id": "path:WTC",
+   "system": "path",
+   "name": "World Trade Center",
+   "lat": 40.712582,
+   "lon": -74.009781,
+   "routes": [
+    "NWK-WTC",
+    "HOB-WTC"
+   ]
+  }
+ ]
+}

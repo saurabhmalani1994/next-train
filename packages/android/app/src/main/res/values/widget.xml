@@ -1,0 +1,7 @@
+<resources>
+    <!-- The widget's own light and dark: they follow the home screen, like all resources in it. -->
+    <color name="widget_paper">#FFFFFF</color>
+    <color name="widget_ink">#000000</color>
+    <color name="widget_ink_2">#4A4D52</color>
+    <color name="widget_hair">#C9CBCE</color>
+</resources>

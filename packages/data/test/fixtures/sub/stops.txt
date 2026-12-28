@@ -1,0 +1,10 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station
+127,Alder Sq,40.751000,-73.981000,1,
+127N,Alder Sq,40.751000,-73.981000,,127
+127S,Alder Sq,40.751000,-73.981000,,127
+R16,Alder Sq,40.750500,-73.980500,1,
+R16N,Alder Sq,40.750500,-73.980500,,R16
+R16S,Alder Sq,40.750500,-73.980500,,R16
+S31,Birch Landing,40.641000,-74.071000,1,
+S31N,Birch Landing,40.641000,-74.071000,,S31
+S31S,Birch Landing,40.641000,-74.071000,,S31

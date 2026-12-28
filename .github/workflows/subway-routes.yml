@@ -1,0 +1,81 @@
+name: Check the subway's route codes
+
+# On weekday mornings, when the expresses run, looks in the MTA's live feeds for route codes that the app does not know:
+# some are not in the timetable. Opens an issue if there is one, and another if the feeds cannot be read. Nothing is changed or committed.
+# 12:19 UTC is 7:19 in New York, and 8:19 in summer.
+# Runs while the repository variable DATA_REFRESH is "on", and needs no key.
+on:
+  schedule:
+    - cron: "19 12 * * 1-5"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: subway-routes
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || vars.DATA_REFRESH == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      kind: ${{ steps.routes.outputs.kind }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      # Waits and tries again if a feed does not answer.
+      - name: Compare the live feeds with the codes that the app knows
+        id: routes
+        run: node scripts/check-live-routes.ts
+
+  alert:
+    needs: check
+    if: always() && github.event_name == 'schedule' && (needs.check.result == 'failure' || needs.check.result == 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open an issue, or add to the open one if there is something new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ contains(needs.check.outputs.kind, 'unknown route codes') && 'The live subway feeds have a route code that the app does not know' || 'The live subway feeds could not be checked for unknown route codes' }}
+          KIND: ${{ needs.check.outputs.kind || needs.check.result }}
+          BODY: "Result: ${{ needs.check.outputs.kind || needs.check.result }}. See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Add an unknown code to `packages/providers/src/subway.ts`, `packages/data/src/subway.ts` and the badges in `packages/web/src`, then deploy the Worker and publish the web app. Then close this issue: that never happens by itself for an unknown code, as such a train may only be missing on some mornings."
+        run: node scripts/tell.mjs
+
+  # Only if all went well, and only the issue about feeds that could not be read. If this fails, the run stays green.
+  solved:
+    needs: check
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Close the issue that an earlier run opened
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: The live subway feeds could not be checked for unknown route codes
+          SOLVED: "Works again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+        run: node scripts/tell.mjs

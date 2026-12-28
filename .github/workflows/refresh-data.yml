@@ -1,0 +1,253 @@
+name: Refresh station data
+
+# Every day: rebuilds packages/data/dist-data (subway and PATH stations) and packages/bayarea/data (BART and
+# Caltrain, with their timetables) from the official feeds, commits what is new for riders, and then
+# publishes the app again. Publishing builds NJ Transit's timetable, which is not in the repository and can be
+# replaced long before its end date. The app must have a new one within three business days.
+#
+# To turn the schedule on: add the repository variable DATA_REFRESH with the value "on" (Settings >
+# Secrets and variables > Actions > Variables). Until then scheduled runs are skipped and use no minutes.
+# "Run workflow" works before that; it only commits if you tick the box, and never publishes.
+#
+# How new data reaches main: the "publish" job commits it straight to main under the project identity,
+# after the "build" job has rebuilt and tested it. That job runs no third-party packages, because it
+# is the only one that may write to the repository. If main is protected against direct pushes, the push fails and so does
+# the run. A push made by a workflow does not start CI, which is why the tests run here. A scheduled run
+# then starts CI, if it has not passed on main as it is, and the publishing workflow, and waits for them.
+#
+# If the build refuses a feed (damaged, incomplete, or much smaller than last time), nothing is committed
+# and main keeps the old data. This workflow must never tell the build to accept a large fall: someone
+# has to look first and run that build by hand.
+#
+# New York and the Bay Area are built apart, and so are BART and Caltrain: a problem with one keeps only its own old
+# data, and the run still fails so that somebody looks.
+#
+# When it cannot refresh or publish, or fewer than 7 days of timetable are left, the run fails, GitHub emails
+# the owner, and a scheduled run also opens an issue. The site that is online stays as it is.
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit the new data to main
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || vars.DATA_REFRESH == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: cp -r packages/data/dist-data "$RUNNER_TEMP/previous"
+      - name: Build from the official feeds, up to three tries
+        run: |
+          for try in 1 2 3; do
+            npm run build -w @train-time/data && exit 0
+            echo "::warning::Try $try failed"
+            [ "$try" = 3 ] || sleep 60
+          done
+          exit 1
+      - name: Check the result
+        run: node scripts/check-data.ts --previous "$RUNNER_TEMP/previous"
+      - run: npm run typecheck
+      - run: npm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-data
+          path: packages/data/dist-data
+          if-no-files-found: error
+          retention-days: 7
+
+  bayarea:
+    if: github.event_name == 'workflow_dispatch' || vars.DATA_REFRESH == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: cp -r packages/bayarea/data "$RUNNER_TEMP/previous"
+      # A system that cannot be built keeps its old files, and the last step reports it.
+      - name: Build BART and Caltrain, up to three tries
+        id: built
+        run: |
+          for try in 1 2 3; do
+            if npm run build -w @train-time/bayarea -- --only=bart,caltrain; then echo "all=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "::warning::Try $try failed"
+            [ "$try" = 3 ] || sleep 60
+          done
+      - name: Check the result
+        run: node scripts/check-bayarea.ts bart caltrain --previous "$RUNNER_TEMP/previous"
+      - run: npm run typecheck
+      - run: npm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bayarea
+          path: packages/bayarea/data
+          if-no-files-found: error
+          retention-days: 7
+      - id: ready
+        run: echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Both must have been built, and last another week
+        env:
+          ALL: ${{ steps.built.outputs.all }}
+        run: |
+          node scripts/check-bayarea.ts bart caltrain --min-days 7
+          [ "$ALL" = true ] || { echo "::error::BART or Caltrain could not be built. The reason is in the step that builds them."; exit 1; }
+
+  publish:
+    needs: [build, bayarea]
+    # What one of them made is committed even if the other failed.
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.bayarea.outputs.ready == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - if: needs.build.result == 'success'
+        run: mv packages/data/dist-data "$RUNNER_TEMP/previous"
+      - if: needs.build.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-data
+          path: packages/data/dist-data
+      - name: Check again what arrived, against what is on main now
+        id: check
+        if: needs.build.result == 'success'
+        run: node scripts/check-data.ts --previous "$RUNNER_TEMP/previous"
+      - if: needs.bayarea.outputs.ready == 'true'
+        run: mv packages/bayarea/data "$RUNNER_TEMP/previous-bayarea"
+      - if: needs.bayarea.outputs.ready == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bayarea
+          path: packages/bayarea/data
+      - name: Check BART and Caltrain again
+        id: bayarea
+        if: needs.bayarea.outputs.ready == 'true'
+        run: node scripts/check-bayarea.ts bart caltrain --previous "$RUNNER_TEMP/previous-bayarea"
+      - name: Commit to main
+        if: (steps.check.outputs.changed == 'true' || steps.bayarea.outputs.changed == 'true') && (github.event_name == 'schedule' || inputs.commit)
+        env:
+          NEW_YORK: ${{ steps.check.outputs.changed }}
+          BAY_AREA: ${{ steps.bayarea.outputs.changed }}
+        run: |
+          git config user.name saurabhmalani1994
+          git config user.email 29530680+saurabhmalani1994@users.noreply.github.com
+          git config core.hooksPath .githooks
+          if [ "$NEW_YORK" = true ]; then git add -A packages/data/dist-data; fi
+          if [ "$BAY_AREA" = true ]; then git add -A packages/bayarea/data/bart packages/bayarea/data/caltrain; fi
+          if git diff --cached --name-only | grep -vE '^packages/(data/dist-data/([a-z0-9-]+/)*[A-Za-z0-9_-]+\.json|bayarea/data/(bart|caltrain)/(NOTICE\.md|(stations/)?[A-Za-z0-9_-]+\.json))$'; then
+            echo "::error::The build made unexpected files."; exit 1
+          fi
+          if git diff --cached --quiet; then echo "main already has this data."; exit 0; fi
+          git commit -q -m "Refresh station data"
+          scripts/check-commits.sh HEAD~1..HEAD
+          git push origin HEAD:main
+
+  republish:
+    needs: [build, bayarea, publish]
+    # Also when the refresh failed or changed nothing, for NJ Transit's timetable.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' && github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    permissions:
+      contents: read
+      actions: write # to start ci.yml and pages.yml; this job can change nothing else
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      # Waiting for both makes a failure there a failure here, which opens an issue.
+      - name: Publish again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows"
+          published=$(gh api "$runs/pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -z "$published" ]; then echo "::warning::The app was never published. Do that by hand the first time."; exit 0; fi
+          commit=$(git rev-parse HEAD)
+          passed=$(gh api "$runs/ci.yml/runs?head_sha=$commit&branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.event != "pull_request")] | length')
+          if [ "$passed" = 0 ]; then scripts/run-and-wait.sh ci.yml "$commit"; fi
+          scripts/run-and-wait.sh pages.yml "$commit"
+
+  alert:
+    needs: [build, bayarea, publish, republish]
+    # A run that hits its time limit counts as cancelled, not failed.
+    if: always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Open an issue, or add to the open one if there is something new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Scheduled data refresh failed
+          KIND: ${{ needs.build.result }}, ${{ needs.bayarea.result }}, ${{ needs.publish.result }}, ${{ needs.republish.result }}
+          BODY: "The scheduled data refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Until it is fixed, the app that is online keeps its old data, and the times of NJ Transit, BART, Caltrain and Muni stop when their timetables end."
+        run: node scripts/tell.mjs
+
+  # Only if all went well. The next problem then opens a new issue. If this fails, the run stays green.
+  solved:
+    needs: [build, bayarea, publish, republish]
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Close the issue that an earlier run opened
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Scheduled data refresh failed
+          SOLVED: "Works again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+        run: node scripts/tell.mjs

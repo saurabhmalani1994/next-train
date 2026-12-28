@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forward look: widget and lock screen (sketches)</title>
+<link rel="stylesheet" href="train-time.css">
+<style>
+/* Sketches only. Phase 3 is not being built yet. */
+body { background: #6d7076; display: flex; flex-flow: row wrap; gap: 1.5rem; padding: 1.5rem; justify-content: center; color: #fff; }
+.phone { width: 22.5rem; max-width: 100%; height: 44rem; background: #33475a; border-radius: 2rem; padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.phone.lock { background: #20262d; }
+.phone h2 { font-size: 1rem; font-weight: 500; }
+.w { background: #000; color: #fff; border-radius: 1.25rem; padding: .625rem 1rem .75rem; overflow: hidden; }
+.w::before { content: ""; display: block; height: 2px; background: #fff; margin: 0 -1rem .5rem; }
+.w .t { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: 1.125rem; letter-spacing: -.02em; }
+.w .t small { font-size: .875rem; font-weight: 500; color: #b4b7bb; letter-spacing: 0; }
+.w .r { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .625rem; align-items: center; padding-top: .5rem; font-size: 1.0625rem; line-height: 1.05; }
+.w .r > b { font-size: 1.5rem; letter-spacing: -.03em; } .w .r small { font-size: .875rem; font-weight: 500; color: #b4b7bb; display: block; margin-top: .125rem; }
+.w.sq { width: 10rem; } .w.sq .b { margin: .25rem 0 .5rem; } .w.sq big { font-size: 2.25rem; letter-spacing: -.04em; line-height: 1; display: block; }
+.clock { font-size: 5.5rem; line-height: .9; letter-spacing: -.05em; margin: 2.5rem 0 0; } .date { font-weight: 500; font-size: 1.125rem; }
+.n { background: #e9eaec; color: #000; border-radius: 1.5rem; padding: .875rem 1rem; margin-top: auto; }
+.n .h { display: flex; gap: .5rem; align-items: center; font-weight: 500; font-size: .875rem; color: #4a4d52; margin-bottom: .5rem; }
+.n .r { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .625rem; align-items: center; padding: .25rem 0; font-size: 1.125rem; } .n .r b { font-size: 1.375rem; letter-spacing: -.03em; }
+.n .a { display: flex; gap: 1.5rem; margin-top: .25rem; } .n .a span { min-height: 3rem; display: flex; align-items: center; }
+.ic { width: 1.125rem; height: 1.125rem; border-radius: 50%; border: 2.5px solid #000; position: relative; } .ic::after { content: ""; position: absolute; left: 42%; top: 12%; width: 35%; height: 40%; border-left: 2px solid; border-bottom: 2px solid; }
+</style>
+</head>
+<body>
+<section class="phone"><h2>Home screen, 4 by 2 and 2 by 2</h2>
+  <div class="w"><div class="t"><span>Jay St-MetroTech</span><small>as of 5:42</small></div>
+    <div class="r"><span class="b circle md" style="--c:#EB6800;--t:#fff"><span>F</span></span><span>Jamaica-179 St<small>Manhattan, then 5:50</small></span><b>5:43</b></div>
+    <div class="r"><span class="b circle md" style="--c:#0062CF;--t:#fff"><span>C</span></span><span>Euclid Av<small>Outbound, then 5:53</small></span><b>5:45</b></div></div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap">
+    <div class="w sq"><div class="t"><span>Jay St</span></div><span class="b circle md" style="--c:#EB6800;--t:#fff"><span>F</span></span><big>5:43</big><small style="font-weight:500;color:#b4b7bb">as of 5:42</small></div>
+    <div class="w sq" style="border:2px dashed #fff"><div class="t"><span>Jay St</span></div><span class="b circle md" style="--c:#EB6800;--t:#fff"><span>F</span></span><big style="font-weight:500">Tap</big><small style="font-weight:500">times are old, from 5:12</small></div></div>
+</section>
+<section class="phone lock"><h2>Lock screen, ongoing notification</h2>
+  <div class="clock">5:42</div><div class="date">Monday, December 28</div>
+  <div class="n"><div class="h"><span class="ic"></span>Train Time, as of 5:42 PM</div>
+    <strong style="font-size:1.25rem;letter-spacing:-.02em">Jay St-MetroTech</strong>
+    <div class="r"><span class="b circle md" style="--c:#EB6800;--t:#fff"><span>F</span></span><span>Jamaica-179 St</span><b>5:43</b></div><div class="r"><span class="b circle md" style="--c:#0062CF;--t:#fff"><span>C</span></span><span>Euclid Av</span><b>5:45</b></div>
+    <div class="a"><span>Refresh</span><span>Stop</span></div></div>
+</section>
+</body></html>

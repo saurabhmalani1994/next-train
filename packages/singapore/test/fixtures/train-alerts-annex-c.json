@@ -1,0 +1,260 @@
+{
+ "one-1": {
+  "value": {
+   "Status": 2,
+   "AffectedSegments": [
+    {
+     "Line": "NEL",
+     "Direction": "Punggol",
+     "Stations": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "FreePublicBus": "",
+     "FreeMRTShuttle": "",
+     "MRTShuttleDirection": ""
+    }
+   ],
+   "Message": []
+  }
+ },
+ "one-2": {
+  "value": {
+   "Status": 2,
+   "AffectedSegments": [
+    {
+     "Line": "NEL",
+     "Direction": "Punggol",
+     "Stations": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "FreePublicBus": "",
+     "FreeMRTShuttle": "",
+     "MRTShuttleDirection": ""
+    }
+   ],
+   "Message": [
+    {
+     "Content": "1012hrs : NEL - Additional travelling time of 10 minutes between Little India and Serangoon stations towards Punggol station due to a signal fault.",
+     "CreatedDate": "2026-12-21 10:12:08"
+    }
+   ]
+  }
+ },
+ "one-4": {
+  "value": {
+   "Status": 2,
+   "AffectedSegments": [
+    {
+     "Line": "NEL",
+     "Direction": "Punggol",
+     "Stations": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "FreePublicBus": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "FreeMRTShuttle": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "MRTShuttleDirection": "Punggol"
+    }
+   ],
+   "Message": [
+    {
+     "Content": "1031hrs : NEL - Additional travelling time of 25 minutes between Little India and Serangoon stations towards Punggol station due to a signal fault. Free bus rides available at designated stops towards Punggol station.",
+     "CreatedDate": "2026-12-21 10:31:44"
+    },
+    {
+     "Content": "1012hrs : NEL - Additional travelling time of 10 minutes between Little India and Serangoon stations towards Punggol station due to a signal fault.",
+     "CreatedDate": "2026-12-21 10:12:08"
+    }
+   ]
+  }
+ },
+ "one-5": {
+  "value": {
+   "Status": 1,
+   "AffectedSegments": [
+    {
+     "Line": "NEL",
+     "Direction": "Punggol",
+     "Stations": "",
+     "FreePublicBus": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "FreeMRTShuttle": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "MRTShuttleDirection": "Punggol"
+    }
+   ],
+   "Message": [
+    {
+     "Content": "1031hrs : NEL - Additional travelling time of 25 minutes between Little India and Serangoon stations towards Punggol station due to a signal fault. Free bus rides available at designated stops towards Punggol station.",
+     "CreatedDate": "2026-12-21 10:31:44"
+    },
+    {
+     "Content": "1012hrs : NEL - Additional travelling time of 10 minutes between Little India and Serangoon stations towards Punggol station due to a signal fault.",
+     "CreatedDate": "2026-12-21 10:12:08"
+    }
+   ]
+  }
+ },
+ "one-6": {
+  "value": {
+   "Status": 1,
+   "AffectedSegments": [
+    {
+     "Line": "NEL",
+     "Direction": "Punggol",
+     "Stations": "",
+     "FreePublicBus": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "FreeMRTShuttle": "NE7,NE8,NE9,NE10,NE11,NE12",
+     "MRTShuttleDirection": "Punggol"
+    }
+   ],
+   "Message": [
+    {
+     "Content": "1049hrs : NEL - Train service resumes. Free bus rides available at designated stops towards Punggol station.",
+     "CreatedDate": "2026-12-21 10:49:20"
+    },
+    {
+     "Content": "1031hrs : NEL - Additional travelling time of 25 minutes between Little India and Serangoon stations towards Punggol station due to a signal fault. Free bus rides available at designated stops towards Punggol station.",
+     "CreatedDate": "2026-12-21 10:31:44"
+    },
+    {
+     "Content": "1012hrs : NEL - Additional travelling time of 10 minutes between Little India and Serangoon stations towards Punggol station due to a signal fault.",
+     "CreatedDate": "2026-12-21 10:12:08"
+    }
+   ]
+  }
+ },
+ "one-7": {
+  "value": {
+   "Status": 1,
+   "AffectedSegments": [],
+   "Message": []
+  }
+ },
+ "many-5": {
+  "value": {
+   "Status": 2,
+   "AffectedSegments": [
+    {
+     "Line": "DTL",
+     "Direction": "Both",
+     "Stations": "DT14,DT15,DT16,DT17,DT18,DT19,DT20,DT21,DT22,DT23,DT24,DT25,DT26,DT27",
+     "FreePublicBus": "Free bus service island-wide",
+     "FreeMRTShuttle": "EW24|NS1,EW23,EW21|CC22;NS17|CC15,NS16,NS13;EW8|CC9,EW4;NS1|EW24,BP1|NS4",
+     "MRTShuttleDirection": "Both"
+    },
+    {
+     "Line": "EWL",
+     "Direction": "Both",
+     "Stations": "EW23,EW24,EW25,EW26,EW27",
+     "FreePublicBus": "Free bus service island-wide",
+     "FreeMRTShuttle": "EW24|NS1,EW23,EW21|CC22;NS17|CC15,NS16,NS13;EW8|CC9,EW4;NS1|EW24,BP1|NS4",
+     "MRTShuttleDirection": "Both"
+    },
+    {
+     "Line": "NSL",
+     "Direction": "Jurong East",
+     "Stations": "NS16,NS15,NS14,NS13,NS11,NS10,NS9,NS8",
+     "FreePublicBus": "Free bus service island-wide",
+     "FreeMRTShuttle": "EW24|NS1,EW23,EW21|CC22;NS17|CC15,NS16,NS13;EW8|CC9,EW4;NS1|EW24,BP1|NS4",
+     "MRTShuttleDirection": "Both"
+    }
+   ],
+   "Message": [
+    {
+     "Content": "1936hrs: DTL - No train service between Bugis and Ubi stations in both direction due to power fault. 1936hrs: EWL - Additional travelling time of 15 minutes between Clementi and Boon Lay stations due to a train fault at Jurong East station. 1936hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus rides are available island-wide.",
+     "CreatedDate": "2026-12-21 19:36:15"
+    },
+    {
+     "Content": "1933hrs: DTL - No train service between Bugis and Ubi stations in both direction due to power fault. 1933hrs: EWL - Additional travelling time of 15 minutes between Clementi and Boon Lay stations due to a train fault at Jurong East station. 1933hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus rides are available at designated bus stops.",
+     "CreatedDate": "2026-12-21 19:33:52"
+    },
+    {
+     "Content": "1927hrs: EWL - Additional travelling time of 15 minutes between Clementi and Boon Lay stations due to a train fault at Jurong East station. 1910hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus rides are available at designated bus stops.",
+     "CreatedDate": "2026-12-21 19:28:03"
+    },
+    {
+     "Content": "1908hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus shuttle are available at designated bus stops.",
+     "CreatedDate": "2026-12-21 19:08:31"
+    }
+   ]
+  }
+ },
+ "many-6": {
+  "value": {
+   "Status": 2,
+   "AffectedSegments": [
+    {
+     "Line": "DTL",
+     "Direction": "Both",
+     "Stations": "DT14,DT15,DT16,DT17,DT18,DT19,DT20,DT21,DT22,DT23,DT24,DT25,DT26,DT27",
+     "FreePublicBus": "Free bus service island-wide",
+     "FreeMRTShuttle": "EW24|NS1,EW23,EW21|CC22;NS17|CC15,NS16,NS13;EW8|CC9,EW4;NS1|EW24,BP1|NS4",
+     "MRTShuttleDirection": "Both"
+    }
+   ],
+   "Message": [
+    {
+     "Content": "1947hrs: DTL - No train service between Bugis and Ubi stations in both direction due to power fault. 1947hrs: EWL - Train service resumes. 1947hrs: NSL - Train service resumes. Free bus rides are still available island-wide.",
+     "CreatedDate": "2026-12-21 19:47:39"
+    },
+    {
+     "Content": "1936hrs: DTL - No train service between Bugis and Ubi stations in both direction due to power fault. 1936hrs: EWL - Additional travelling time of 15 minutes between Clementi and Boon Lay stations due to a train fault at Jurong East station. 1936hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus rides are available island-wide.",
+     "CreatedDate": "2026-12-21 19:36:15"
+    },
+    {
+     "Content": "1933hrs: DTL - No train service between Bugis and Ubi stations in both direction due to power fault. 1933hrs: EWL - Additional travelling time of 15 minutes between Clementi and Boon Lay stations due to a train fault at Jurong East station. 1933hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus rides are available at designated bus stops.",
+     "CreatedDate": "2026-12-21 19:33:52"
+    },
+    {
+     "Content": "1927hrs: EWL - Additional travelling time of 15 minutes between Clementi and Boon Lay stations due to a train fault at Jurong East station. 1910hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus rides are available at designated bus stops.",
+     "CreatedDate": "2026-12-21 19:28:03"
+    },
+    {
+     "Content": "1908hrs: NSL - No train service between Ang Mo Kio and Marsiling stations towards Jurong East station due to a track fault. Free bus shuttle are available at designated bus stops.",
+     "CreatedDate": "2026-12-21 19:08:31"
+    }
+   ]
+  }
+ },
+ "many-7": {
+  "value": {
+   "Status": 1,
+   "AffectedSegments": [
+    {
+     "Line": "",
+     "Direction": "",
+     "Stations": "",
+     "FreePublicBus": "Free bus service island-wide",
+     "FreeMRTShuttle": "EW24|NS1,EW23,EW21|CC22;NS17|CC15,NS16,NS13;EW8|CC9,EW4;NS1|EW24,BP1|NS4",
+     "MRTShuttleDirection": "Both"
+    }
+   ],
+   "Message": [
+    {
+     "Content": "1952hrs: All train service resume. Free bus rides are still available island-wide.",
+     "CreatedDate": "2026-12-21 19:52:26"
+    }
+   ]
+  }
+ },
+ "many-8": {
+  "value": {
+   "Status": 1,
+   "AffectedSegments": [],
+   "Message": [
+    {
+     "Content": "2005hrs: All train service resume. Free bus rides island-wide have ceased.",
+     "CreatedDate": "2026-12-21 20:05:47"
+    },
+    {
+     "Content": "1952hrs: All train service resume. Free bus rides are still available island-wide.",
+     "CreatedDate": "2026-12-21 19:52:26"
+    }
+   ]
+  }
+ },
+ "delay-1": {
+  "value": {
+   "Status": 1,
+   "AffectedSegments": [],
+   "Message": [
+    {
+     "Content": "Test : 1326hrs: SWL - Additional travelling time of 10 minutes on Seng Kang West LRT (West Loop).",
+     "CreatedDate": "2026-12-21 13:27:35"
+    }
+   ]
+  }
+ }
+}

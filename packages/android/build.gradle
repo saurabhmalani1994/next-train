@@ -1,0 +1,25 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        // Same version as @capacitor/android uses. Change both together.
+        classpath 'com.android.tools.build:gradle:9.4.1'
+    }
+}
+
+// Read by the @capacitor/android module as well. Values from Capacitor 9.2.1's own template.
+ext {
+    minSdkVersion = 26
+    compileSdkVersion = 37
+    androidxAppCompatVersion = '1.8.0'
+    androidxCoreVersion = '1.19.1'
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

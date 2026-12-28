@@ -1,0 +1,5 @@
+route_id,agency_id,route_short_name,route_long_name,route_desc,route_type,route_url,route_color,route_text_color,route_sort_order
+N,MADE UP,N,Sample Line N,"A made-up route, with a comma and ""quotes"".",1,https://example.com/n,CCAA00,000000,1
+1,MADE UP,1,Sample Line 1,"A made-up line between Cedar Ferry, Alder Sq and Fir Park.",1,https://example.com/1,AA0000,FFFFFF,2
+2,MADE UP,2,Sample Line 2,"Made up.",1,https://example.com/2,AA0000,FFFFFF,3
+SI,MADE UP,SIR,Sample Island Line,"Made up.",2,https://example.com/si,004488,FFFFFF,4

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Up to Android 11 the home screen counts from this how many cells a new widget gets: with more, three. -->
+    <dimen name="widget_least_width">110dp</dimen>
+</resources>

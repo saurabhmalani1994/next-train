@@ -1,0 +1,15 @@
+[
+{"gtfs_stop_id": "101", "stop_name": "Fir Park", "complex_id": "900001", "borough": "Bx", "north_direction_label": "Last Stop", "south_direction_label": "Kilo"},
+{"gtfs_stop_id": "127", "stop_name": "Alder Sq", "complex_id": "900", "borough": "M", "north_direction_label": "Alpha", "south_direction_label": "Bravo"},
+{"gtfs_stop_id": "R16", "stop_name": "Alder Sq", "complex_id": "900", "borough": "M", "north_direction_label": "Alpha", "south_direction_label": "Bravo"},
+{"gtfs_stop_id": "S31", "stop_name": "Birch Landing", "complex_id": "900002", "borough": "SI", "north_direction_label": "Last Stop", "south_direction_label": "Lima"},
+{"gtfs_stop_id": "726", "stop_name": "Garnet Yards", "complex_id": "900003", "borough": "M", "north_direction_label": "Last Stop", "south_direction_label": "Far Side"},
+{"gtfs_stop_id": "A42", "stop_name": "Hazel Sts", "complex_id": "900004", "borough": "Bk", "north_direction_label": "Charlie", "south_direction_label": "Delta"},
+{"gtfs_stop_id": "A43", "stop_name": "Iris Av", "complex_id": "900005", "borough": "Bk", "north_direction_label": "Echo", "south_direction_label": "Foxtrot"},
+{"gtfs_stop_id": "G36", "stop_name": "Juniper St", "complex_id": "900006", "borough": "Bk", "north_direction_label": "Golf", "south_direction_label": "Hotel"},
+{"gtfs_stop_id": "B08", "stop_name": "Kestrel Av", "complex_id": "900007", "borough": "M", "north_direction_label": "India", "south_direction_label": "Juliet"},
+{"gtfs_stop_id": "Q03", "stop_name": "Larch St", "complex_id": "900008", "borough": "M", "north_direction_label": "Mike", "south_direction_label": "November"},
+{"gtfs_stop_id": "M04", "stop_name": "Maple Rd", "complex_id": "900009", "borough": "Q", "north_direction_label": "Oscar", "south_direction_label": "Papa"},
+{"gtfs_stop_id": "M16", "stop_name": "Nettle Av", "complex_id": "900010", "borough": "Bk", "north_direction_label": "Quebec", "south_direction_label": "Romeo"},
+{"gtfs_stop_id": "F15", "stop_name": "Oak St", "complex_id": "900011", "borough": "M", "north_direction_label": "Sierra", "south_direction_label": "Tango"}
+]

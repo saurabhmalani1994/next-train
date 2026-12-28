@@ -1,0 +1,2 @@
+# The same bytes everywhere, also on Windows: the scripts and the checks compare files as they were committed.
+* -text

@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Train Time</string>
+    <string name="blocked_title">Location is blocked</string>
+    <string name="blocked_message">To find your station, open settings, choose Permissions, then Location, and allow it while using the app. Then come back and tap Refresh.</string>
+    <string name="off_title">Location is switched off</string>
+    <string name="off_message">Location is off for the whole phone. Turn it on in settings, then come back and tap Refresh.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="not_now">Not now</string>
+    <string name="widget_label">Train times</string>
+    <string name="widget_description">The next trains at one station</string>
+    <string name="widget_first">Getting times</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_refresh_station">Refresh %1$s</string>
+    <string name="follow_channel">Followed station</string>
+    <string name="follow_refresh">Refresh</string>
+    <string name="follow_stop">Stop</string>
+    <string name="follow_hidden_title">Following a station</string>
+    <string name="follow_hidden_text">Unlock to see the times</string>
+</resources>

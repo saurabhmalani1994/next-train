@@ -1,0 +1,10 @@
+co.{0,3}authored.{0,3}by
+^[^a-z0-9]*((this|it|these)( (commit|change|code|message|text|work|patch)s?)?( (was|is|were|are))? )?(auto-?)?generated (by|with|using|in)([^a-z]|$)
+(^|[^a-z])(made|created|written|built|assisted|helped) (by|with|using) (\[|https?:|(an? |the )?(tool|assistant|assistance|help|bot|ai|language model)([^a-z]|$))
+^[^a-z0-9]*(made|created|written|built|assisted) (with|using) [^ ]+$
+(^|[^a-z])ai[ -](assisted|generated|written|made|created|authored)
+^[^a-z0-9]*[a-z-]+-by:.*@
+^[^a-z0-9]*(assisted|generated|written|created|made|built|drafted|helped)[ -]by:
+^[^a-z0-9]*[a-z-]*(session|conversation|chat|transcript):
+(session|cse)_[0-9a-z]{16,}
+https?://[^/ ]+/([a-z0-9_.-]+/)?(chat|share|s|c|g|code[a-z]?|sessions?|threads?|conversations?|agents?|tasks?|app)/([a-z]{1,3}/)?([a-z0-9_-]{5,}[0-9]|[0-9][a-z0-9_-]{5,}|[a-z0-9_-]{2,}[0-9][a-z0-9_-]{3,}|[a-z0-9_-]{20,})

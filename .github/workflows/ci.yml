@@ -1,0 +1,92 @@
+name: CI
+
+# Runs once per change: on a pull request, and on what lands on main. Pushing to a branch without a
+# pull request runs nothing; use "Run workflow" for that.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the older run. Runs on main are never cancelled,
+# because each one checks only its own commits.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find the new commits
+        id: new
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) range="$PR_BASE..$PR_HEAD" ;;
+            push)
+              # After main is rewritten the old commit is gone, and then every commit is new.
+              if git merge-base --is-ancestor "$BEFORE" HEAD 2>/dev/null; then range="$BEFORE..HEAD"; else range=HEAD; fi ;;
+            *)
+              range="origin/main..HEAD"
+              # Started on main itself, for example after a data refresh: its last commit.
+              if [ -z "$(git rev-list "$range")" ]; then range="HEAD~1..HEAD"; fi
+              # A main with a single commit has nothing before it.
+              git rev-parse --quiet --verify HEAD~1 >/dev/null || range=HEAD ;;
+          esac
+          echo "Checking $range"
+          echo "range=$range" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - id: install
+        run: npm ci --no-audit --no-fund
+
+      - name: Commit identity and messages
+        env:
+          RANGE: ${{ steps.new.outputs.range }}
+        run: scripts/check-commits.sh "$RANGE"
+
+      - name: Keys, links and personal details in new files
+        # Also when the step above failed, so that a leaked key is never hidden behind a wrong name.
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          RANGE: ${{ steps.new.outputs.range }}
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+        run: node scripts/release-check.ts --range "$RANGE"
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build the web app
+        run: scripts/build-web.sh "$RUNNER_TEMP/web"
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Not the runner's own Chrome: that asks Google for things by itself, which the tests take for the app's requests.
+      - run: npx playwright install --only-shell chromium
+      - name: Whole journeys
+        run: npm run e2e

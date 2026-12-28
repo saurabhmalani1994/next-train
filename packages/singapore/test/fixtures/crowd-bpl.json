@@ -1,0 +1,83 @@
+{
+ "odata.metadata": "http://datamall2.mytransport.sg/ltaodataservice/$metadata#PcdRealTime",
+ "value": [
+  {
+   "Station": "BP4",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP12",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP9",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP1",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "h"
+  },
+  {
+   "Station": "BP13",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "NA"
+  },
+  {
+   "Station": "BP7",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP3",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP10",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP6",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "m"
+  },
+  {
+   "Station": "BP2",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP11",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP8",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  },
+  {
+   "Station": "BP5",
+   "StartTime": "2026-12-28T08:40:00+08:00",
+   "EndTime": "2026-12-28T08:50:00+08:00",
+   "CrowdLevel": "l"
+  }
+ ]
+}

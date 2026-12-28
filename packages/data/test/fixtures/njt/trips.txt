@@ -1,0 +1,4 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,block_id,shape_id
+31,7,201,"HARBOR TERMINAL",0,"2001",1
+32,9,202,"LITE ZINNIA",0,"300AB001",2
+33,8,203,"SOUTH TERMINAL",1,"4003",3

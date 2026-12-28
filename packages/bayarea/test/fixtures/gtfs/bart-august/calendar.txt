@@ -1,0 +1,4 @@
+service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+2026_08_10-SA-MVS-Saturday-085,0,0,0,0,0,1,0,20260815,20260926
+2026_08_10-SU-MVS-Sunday-015,0,0,0,0,0,0,1,20260823,20270110
+2026_08_10-SU20-Sunday-001,0,0,0,0,0,0,1,20260816,20270110

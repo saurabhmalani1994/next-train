@@ -1,0 +1,161 @@
+{
+  "subway": {
+    "stations": 496,
+    "stationRoutes": 996,
+    "stopTimes": 562943,
+    "weekdayTrips": 8403,
+    "saturdayTrips": 6186,
+    "sundayTrips": 5626,
+    "routes": {
+      "1": {
+        "weekday": 457.42,
+        "saturday": 372,
+        "sunday": 308
+      },
+      "2": {
+        "weekday": 321.68,
+        "saturday": 278,
+        "sunday": 246
+      },
+      "3": {
+        "weekday": 299.42,
+        "saturday": 235,
+        "sunday": 226
+      },
+      "4": {
+        "weekday": 364.29,
+        "saturday": 282,
+        "sunday": 252
+      },
+      "5": {
+        "weekday": 325.63,
+        "saturday": 243,
+        "sunday": 229
+      },
+      "6": {
+        "weekday": 433.96,
+        "saturday": 350,
+        "sunday": 308
+      },
+      "7": {
+        "weekday": 530.08,
+        "saturday": 450,
+        "sunday": 362
+      },
+      "6X": {
+        "weekday": 109.93,
+        "saturday": 0,
+        "sunday": 0
+      },
+      "GS": {
+        "weekday": 501.85,
+        "saturday": 368,
+        "sunday": 314
+      },
+      "A": {
+        "weekday": 375.45,
+        "saturday": 286,
+        "sunday": 275
+      },
+      "B": {
+        "weekday": 212.15,
+        "saturday": 0,
+        "sunday": 0
+      },
+      "C": {
+        "weekday": 219.6,
+        "saturday": 162,
+        "sunday": 150
+      },
+      "D": {
+        "weekday": 293.15,
+        "saturday": 216,
+        "sunday": 216
+      },
+      "E": {
+        "weekday": 402.82,
+        "saturday": 216,
+        "sunday": 204
+      },
+      "F": {
+        "weekday": 381.56,
+        "saturday": 216,
+        "sunday": 202
+      },
+      "FX": {
+        "weekday": 3.86,
+        "saturday": 0,
+        "sunday": 0
+      },
+      "FS": {
+        "weekday": 238,
+        "saturday": 238,
+        "sunday": 238
+      },
+      "G": {
+        "weekday": 296.5,
+        "saturday": 268,
+        "sunday": 248
+      },
+      "H": {
+        "weekday": 167.5,
+        "saturday": 166,
+        "sunday": 146
+      },
+      "J": {
+        "weekday": 283.51,
+        "saturday": 260,
+        "sunday": 232
+      },
+      "Z": {
+        "weekday": 11.58,
+        "saturday": 0,
+        "sunday": 0
+      },
+      "L": {
+        "weekday": 550.89,
+        "saturday": 498,
+        "sunday": 446
+      },
+      "M": {
+        "weekday": 296.25,
+        "saturday": 274,
+        "sunday": 232
+      },
+      "N": {
+        "weekday": 282.54,
+        "saturday": 216,
+        "sunday": 216
+      },
+      "W": {
+        "weekday": 180.33,
+        "saturday": 0,
+        "sunday": 0
+      },
+      "Q": {
+        "weekday": 313.41,
+        "saturday": 280,
+        "sunday": 264
+      },
+      "R": {
+        "weekday": 299.9,
+        "saturday": 216,
+        "sunday": 216
+      },
+      "7X": {
+        "weekday": 103.18,
+        "saturday": 0,
+        "sunday": 0
+      },
+      "SI": {
+        "weekday": 147.11,
+        "saturday": 96,
+        "sunday": 96
+      }
+    }
+  },
+  "path": {
+    "stations": 13
+  },
+  "stationsHash": "3a38f1324c72"
+}

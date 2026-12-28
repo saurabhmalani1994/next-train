@@ -1,0 +1,372 @@
+/* Train Time styles. The values are explained in docs/design/DESIGN.md. */
+@font-face { font-family: "Overused Grotesk"; font-weight: 500; font-display: swap;
+  src: url("./fonts/overused-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Overused Grotesk"; font-weight: 700; font-display: swap;
+  src: url("./fonts/overused-grotesk-latin-700-normal.woff2") format("woff2"); }
+
+:root { color-scheme: light dark; }
+/* New York, the theme when nothing else is set; themes.css has the others. */
+:root, [data-theme="new-york"] {
+  /* The name sign is black enamel in light and dark. */
+  --enamel: #000; --on-enamel: #fff; --on-enamel-2: #b4b7bb;
+  --wall: #e4e5e7; --board: #fff; --ink: #000; --ink-2: #4a4d52; --hair: #c9cbce;
+  --flip: #000; --on-flip: #fff; --pale-edge: #4a4d52;
+  --font: "Overused Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --gutter: 1rem;
+  /* What a theme may also set. Only the space above and below: the gutter at the sides is smaller at large text,
+     and a variable that held it would keep the root's. */
+  --rule: #fff; --rule-h: 2px; --rule-order: 0; --rule-above: 0px; --rule-below: .75rem; --rule-above-small: 0px; --rule-below-small: .25rem;
+  --sign-foot: .75rem; --sign-align: start; --band-line: 2px;
+  --dir-bg: transparent; --dir-ink: var(--ink); --dir-line: var(--ink); --dir-first: 0px; --dir-above: .75rem; --dir-below: .375rem;
+  --dir-bg-mini: var(--board); --rule-above-mini: 0px; --rule-below-mini: .375rem;
+  --num-bg: transparent; --num-ink: inherit; --num-pad: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, [data-theme="new-york"] { --wall: #1c1d1f; --board: #000; --ink: #fff; --ink-2: #b4b7bb; --hair: #3a3c40;
+    --flip: #fff; --on-flip: #000; --pale-edge: transparent; }
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+body { background: var(--wall); color: var(--ink); font: 700 1rem/1.25 var(--font);
+  letter-spacing: -.008em; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; max-width: 40rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem;
+  align-content: start; container-type: inline-size; }
+ul, ol { list-style: none; padding: 0; }
+button, input { font: inherit; letter-spacing: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+
+/* ---- Sign: station name on black enamel, with the thin line near the top ---- */
+.sign { background: var(--enamel); color: var(--on-enamel); padding: .75rem var(--gutter) var(--sign-foot); position: relative; display: flex; flex-direction: column; }
+.sign::before { content: ""; order: var(--rule-order); height: var(--rule-h); flex: none; color: var(--rule); background: currentColor; margin: var(--rule-above) calc(var(--gutter) * -1) var(--rule-below); }
+.sign > .strip { order: 2; }
+.sign:not(.small) h1 { text-align: var(--sign-align); } .sign:not(.small) > .meta, .sign:not(.small) > .strip { justify-content: var(--sign-align); text-align: var(--sign-align); }
+.sign.old::before { background: repeating-linear-gradient(90deg, currentColor 0 14px, transparent 14px 22px); }
+/* --long: letters in the longest word; --letter: the width of one, in em. A word that would not fit makes the name smaller. */
+.sign h1, .sign h2 { font-size: min(var(--h, 2.25rem), calc((100cqi - 2 * var(--gutter) - var(--arrow, 0px)) / (var(--long, 1) * var(--letter, .53)))); line-height: 1; letter-spacing: -.028em; text-wrap: balance; overflow-wrap: break-word; }
+.sign h2 button { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3rem; }
+.sign.small { padding-top: .75rem; } .sign.small::before { margin-block: var(--rule-above-small) var(--rule-below-small); } .sign.small .meta { margin-top: -.125rem; }
+.sign.small h2 { --h: 1.5rem; --arrow: 2rem; line-height: 1.05; letter-spacing: -.02em; }
+.meta { font-weight: 500; font-size: 1rem; line-height: 1.25; color: var(--on-enamel-2); margin-top: .375rem; display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.meta .state { color: var(--on-enamel); font-weight: 700; display: inline-flex; gap: .375rem; align-items: center; }
+.dot.half { background: linear-gradient(90deg, currentColor 50%, transparent 50%); box-shadow: inset 0 0 0 2px currentColor; } /* live and scheduled together */
+.dot { width: .625rem; height: .625rem; border-radius: 50%; background: currentColor; }
+
+/* ---- Bullets. --c and --t are set inline from the data ---- */
+.b { --s: 2.75rem; display: inline-grid; place-items: center; flex: none; height: var(--s); min-width: var(--s);
+  background: var(--c, var(--ink)); color: var(--t, var(--board)); font-weight: 700; line-height: 1;
+  letter-spacing: -.01em; font-size: calc(var(--s) * .69); white-space: nowrap; position: relative; forced-color-adjust: none; }
+.b > span { position: relative; top: -.035em; }
+.b.md { --s: 2.25rem; } .b.sm { --s: 1.75rem; }
+.b.circle { border-radius: 50%; }
+.b.diamond { background: none; isolation: isolate; font-size: calc(var(--s) * .67); }
+.b.diamond::before { content: ""; position: absolute; inset: 11.5%; z-index: -1; background: var(--c); transform: rotate(45deg); }
+.b.long { border-radius: calc(var(--s) / 2); padding: 0 .55em; font-size: calc(var(--s) * .5); }         /* subway with 2+ characters: SIR */
+.b.plate { min-width: 3.25rem; font-size: 1.1875rem; line-height: .95; letter-spacing: -.02em; text-align: center; padding: 0 .3rem; } /* PATH, two lines */
+.b.plate > span { top: -.02em; } .b.plate.md { height: 2.75rem; }
+.b.plate.one { height: 1.75rem; padding: 0 .4rem; font-size: 1.0625rem; }                                     /* PATH in a strip, one line */
+.b.tag { height: 2rem; min-width: 3.75rem; padding: 0 .35rem; font-size: 1.1875rem; letter-spacing: -.02em; }  /* NJ Transit */
+.b.bus { height: 2.25rem; min-width: 3.75rem; padding: 0 .35rem; font-size: 1.625rem; letter-spacing: -.03em;
+  background: var(--ink); color: var(--board); }                                                                /* Singapore bus */
+.b.pill { height: 2rem; min-width: 3.75rem; padding: 0 .5rem; border-radius: 1rem; font-size: 1.1875rem; }      /* MRT, LRT */
+.b.ring { box-shadow: inset 0 0 0 2px #fff; }
+.b.word { min-width: 5rem; padding: 0 .3rem; }                                                                /* BART colours, Caltrain types: a whole word */
+.b.word.sm { height: 1.75rem; min-height: 1.75rem; } .b.word.sm, .strip .b.word { min-width: 0; padding: 0 .5rem; }
+.b.word.two { min-height: 2.75rem; line-height: .95; text-align: center; }                                    /* two words: two lines in a row */
+.board .b.pale { box-shadow: inset 0 0 0 1.5px var(--pale-edge); }                                            /* a pale colour on a white board */
+.brk { flex-basis: 100%; height: 0; } /* each system's bullets start a new line */
+.strip.filter:has(.word) { margin-left: -.1875rem; }
+
+/* ---- Panel: one system's part of a shared station, under the name sign ---- */
+.panel { background: var(--enamel); color: var(--on-enamel); padding: .5rem var(--gutter) .5625rem; border-top: 2px solid var(--rule);
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .75rem; }
+.panel h2 { font-size: 1.5rem; line-height: 1.05; letter-spacing: -.02em; } .panel .meta { margin-top: 0; }
+.part.old .panel { border-top-style: dashed; }
+.part + .part { margin-top: .5rem; }
+.src { display: flex; align-items: center; min-height: 3rem; font-weight: 500; font-size: .9375rem; color: var(--ink-2); border-top: 1px solid var(--hair); text-underline-offset: .2em; }
+.sign .b.bus { background: #fff; color: #000; }
+
+.strip { display: flex; flex-wrap: wrap; gap: .25rem .375rem; margin-top: .625rem; }
+/* When the strip filters, each bullet sits in a 48 px target. */
+.strip.filter { gap: 0; margin: .25rem 0 -.375rem -.375rem; }
+.strip.filter:has(.bus) { margin-left: -.1875rem; }
+.strip.filter button { min-width: 3rem; height: 3rem; padding: 0 .1875rem; display: grid; place-items: center; }
+/* One line chosen: the others go hollow. White on black, so they stay readable and tappable. */
+.strip.filter[data-on] [aria-pressed=false] .b:not(.diamond), .strip.filter[data-on] [aria-pressed=false] .b.diamond::before { background: none; box-shadow: inset 0 0 0 2px var(--c, #b4b7bb); }
+.strip.filter[data-on] [aria-pressed=false] .b { color: var(--on-enamel); }
+.strip.filter button[aria-pressed=true] { box-shadow: inset 0 -4px 0 var(--on-enamel); }
+
+/* ---- Board: the departures ---- */
+.board { background: var(--board); padding: 0 var(--gutter); display: flow-root; }
+.dir { font-size: 1.25rem; line-height: 1.1; letter-spacing: -.015em; padding: var(--dir-above) var(--gutter) var(--dir-below); margin: 0 calc(var(--gutter) * -1); background: var(--dir-bg); color: var(--dir-ink); border-top: var(--dir-first) solid var(--dir-line); display: flex; justify-content: space-between; gap: 1rem; }
+.board .dir:not(:first-child) { border-top-width: 2px; }
+.dir .num { background: var(--num-bg); color: var(--num-ink); padding: var(--num-pad); line-height: 1; } /* a platform number */
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .125rem .75rem; align-items: center;
+  min-height: 4.25rem; padding: .5rem 0; border-top: 1px solid var(--hair); }
+.dir + ul > .row:first-child, .board > ul:first-child > .row:first-child { border-top: 0; }
+.dest { text-wrap: balance; font-size: 1.375rem; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: break-word; }
+.then { font-size: 1rem; line-height: 1.2; font-weight: 500; color: var(--ink-2); margin-top: .1875rem; display: flex; flex-wrap: wrap; gap: 0 .625rem; }
+.then b { color: var(--ink); }
+.nb { white-space: nowrap; } /* one time: "5:57", "8 min" and its icon never split */
+/* On the second line a time too long for the column wraps rather than running into the large one. */
+.then .nb { display: inline-block; max-width: 100%; white-space: normal; } .then .tm { white-space: nowrap; }
+.nb svg { display: inline; vertical-align: -.1em; margin-right: .15rem; }
+.then .i { display: inline-flex; align-items: center; gap: .3rem; }
+/* The number says what kind of time it is by its form: minutes, or a clock time with a caption. */
+.when { text-align: right; white-space: nowrap; line-height: 1; }
+.when .n { font-size: 3rem; letter-spacing: -.04em; line-height: .9; }
+.when .u { font-size: 1rem; letter-spacing: -.01em; margin-left: .375rem; }
+.when .now { font-size: 2rem; letter-spacing: -.03em; }
+.when.clock .n { font-size: 1.75rem; font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+.when.clock .u { font-weight: 500; margin-left: .15rem; }
+.when.clock .cap { display: flex; justify-content: flex-end; align-items: center; gap: .25rem; font-size: .9375rem; font-weight: 500; margin-top: .25rem; letter-spacing: 0; }
+.when.old .n { text-decoration: underline dashed 2px; text-underline-offset: .18em; }
+.when.old .cap { font-weight: 700; margin-top: .45rem; }
+/* Past its time and not gone: the word leads and the time is the caption, the reverse of a scheduled row. */
+.when.overdue .n { font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; }
+.small-rows .when.overdue .n { font-size: 1.25rem; }
+.when.cancelled .n { text-decoration: line-through 2px; }
+.when.cancelled .cap { font-weight: 700; }
+/* On a narrow screen the weekday goes above its word, or the column takes the later times' room. */
+@container (max-width: 21em) { .cap .day { display: block; } }
+.small-rows .row { min-height: 3.5rem; }
+.small-rows .dest { font-size: 1.1875rem; } .small-rows .when .n { font-size: 2rem; } .small-rows .when.clock .n { font-size: 1.5rem; }
+.more { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .375rem 0; width: 100%; min-height: 3rem; border-top: 1px solid var(--hair); font-size: 1.0625rem; }
+.more > svg { margin-left: auto; }
+.more .set { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+
+/* ---- Band: anything the reader must know before trusting the board ---- */
+.band { background: var(--flip); color: var(--on-flip); padding: .75rem var(--gutter); display: grid; grid-template-columns: auto 1fr; gap: .125rem .625rem; align-items: start; }
+.band svg { margin-top: .05rem; }
+.band strong { font-size: 1.1875rem; line-height: 1.15; letter-spacing: -.015em; }
+.band p { grid-column: 2; font-weight: 500; font-size: 1rem; }
+/* Black band under a black sign (light theme): keep the two apart. */
+.sign + .band { border-top: var(--band-line) solid var(--rule); }
+
+.note { padding: 1rem 0 1.125rem; }
+.note h3 { font-size: 1.5rem; line-height: 1.05; letter-spacing: -.02em; }
+.note p { font-weight: 500; font-size: 1.0625rem; margin-top: .5rem; color: var(--ink-2); max-width: 32em; }
+.btn { display: inline-flex; align-items: center; gap: .625rem; min-height: 3rem; padding: .5rem 1rem; margin-top: .875rem;
+  background: var(--ink); color: var(--board); font-size: 1.125rem; line-height: 1.1; }
+.btn.line { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btns { display: flex; flex-wrap: wrap; gap: 0 .625rem; }
+.sect { font-size: 1.25rem; padding: .875rem var(--gutter) .125rem; letter-spacing: -.015em; }
+
+/* ---- Search ---- */
+.search { background: var(--board); padding: .75rem var(--gutter); }
+.field { display: flex; align-items: center; gap: .625rem; min-height: 3.5rem; border: 2px solid var(--ink); padding: 0 .75rem; }
+.field input { flex: 1; min-width: 0; height: 3.25rem; border: 0; background: none; outline: 0; font-size: 1.25rem; }
+.field input::placeholder { color: var(--ink-2); font-weight: 500; opacity: 1; }
+.field:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pick { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .25rem .75rem; align-items: center; width: 100%; min-height: 4rem; padding: .625rem 0; border-top: 1px solid var(--hair); }
+.pick .dest { font-size: 1.25rem; }
+.pick .strip { margin-top: .4rem; gap: .25rem; }
+.pick .far { font-weight: 500; color: var(--ink-2); }
+li:first-child > .pick { border-top: 0; }
+
+/* ---- Meter for crowding: height and count carry it, never colour ---- */
+.meter { display: inline-flex; align-items: flex-end; gap: 2px; height: .875rem; }
+.meter i { width: .3125rem; border: 1.5px solid currentColor; height: 45%; } .meter i:nth-child(2) { height: 72%; } .meter i:nth-child(3) { height: 100%; }
+.meter i.on { background: currentColor; }
+
+/* ---- Bottom bar: the two actions, under the thumb ---- */
+.bar { position: sticky; bottom: 0; z-index: 2; background: #000; color: #fff; border-top: 2px solid var(--rule); padding-bottom: env(safe-area-inset-bottom); }
+.bar div { max-width: 40rem; margin-inline: auto; display: flex; flex-wrap: wrap; }
+.bar button { flex: 1 1 9.5rem; min-height: 3.5rem; padding: .5rem var(--gutter); display: flex; align-items: center; gap: .625rem; font-size: 1.125rem; line-height: 1.1; }
+.bar button + button { border-left: 1px solid #55585d; }
+
+/* 320 px phones: long single words such as "Sembawang" still fit beside a clock time. */
+@container (max-width: 21em) { .dest { font-size: 1.1875rem; } }
+
+/* ---- Large text or a narrow phone: the time moves up beside the bullet, words get the full width ---- */
+@container (max-width: 19em) {
+  .row:not(.info) { grid-template-columns: 1fr auto; }
+  .row:not(.info) .txt { grid-column: 1 / -1; grid-row: 2; }
+  .row:not(.info) .b { justify-self: start; }
+  .pick { grid-template-columns: minmax(0, 1fr); }
+  .row.row.info { grid-template-columns: 1fr; } .row.info .b { justify-self: start; }
+  .sign h1 { --h: 1.625rem; } .sign h1, .sign h2, .dest { hyphens: auto; }
+}
+
+/* ---- Information row: a line with no times. No number column, so it cannot be read as a departure ---- */
+.row.info { grid-template-columns: auto minmax(0,1fr); align-items: start; padding: .75rem 0; }
+.info .b { margin-top: -.125rem; }
+.info p { font-weight: 500; font-size: 1.0625rem; line-height: 1.25; margin-top: .25rem; color: var(--ink-2); }
+.info p b { color: var(--ink); } .info .alert { color: var(--ink); display: grid; grid-template-columns: auto 1fr; gap: .5rem; }
+.info .then { font-size: 1.0625rem; margin-top: .25rem; }
+/* The operator's own long text: four lines, then a button opens the rest in place. */
+.info .long { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.info .open { min-height: 3rem; display: inline-flex; align-items: center; gap: .5rem; text-decoration: underline; text-underline-offset: .2em; }
+.board .field { margin: .75rem 0 .5rem; }
+
+/* ---- The "Data and credits" page and the row that opens it ---- */
+.cred > li { padding: .75rem 0; border-top: 1px solid var(--hair); } .cred > li:first-child { border-top: 0; }
+.cred p { overflow-wrap: break-word; font-weight: 500; font-size: 1.0625rem; line-height: 1.3; color: var(--ink-2); margin-top: .25rem; max-width: 36em; }
+.cred a { display: inline-flex; align-items: center; min-height: 3rem; min-width: 3rem; margin-bottom: -.625rem; font-size: 1.0625rem; text-underline-offset: .2em; color: var(--ink); }
+.cred-page { display: inline-flex; align-items: center; min-height: 3rem; margin-bottom: -.625rem; font-size: 1.0625rem; text-decoration: underline; text-underline-offset: .2em; }
+.license p { font-weight: 500; font-size: .9375rem; overflow-wrap: break-word; }
+.license p + p { margin-top: .75rem; }
+.license h2 { font-size: 1.0625rem; overflow-wrap: break-word; margin-top: 1.5rem; } .license h2 + p { margin-top: .75rem; }
+.cred h3 { margin: 0; }
+.credits-link { padding-inline: var(--gutter); background: var(--board); border-top: 0; }
+
+/* ---- Data credit, last thing on the page ---- */
+.credit { font-weight: 500; font-size: .9375rem; padding: .75rem var(--gutter) 1rem; color: var(--ink-2); } .credit a { color: var(--ink); }
+
+/* ---- Region switch ---- */
+.seg { display: flex; flex-wrap: wrap; border: 2px solid var(--ink); margin-bottom: .75rem; }
+.seg button { flex: 1 1 auto; min-height: 3rem; padding: .25rem .75rem; text-align: center; }
+.seg [aria-pressed=true] { background: var(--ink); color: var(--board); }
+
+/* ---- First run: one full enamel panel ---- */
+.first { flex: 1; background: #000; color: #fff; display: flex; flex-direction: column; padding: .75rem 0 0; }
+.first::before { content: ""; height: 2px; background: #fff; }
+.first > div { width: 100%; max-width: 40rem; margin: 0 auto; padding: 1.25rem var(--gutter) 1.5rem; flex: 1; display: flex; flex-direction: column; }
+.first .name { font-size: 1.25rem; }
+.first h1 { font-size: clamp(2rem, 15vw, 4rem); line-height: .94; letter-spacing: -.04em; margin: auto 0 1.25rem; padding-top: 3rem; overflow-wrap: break-word; }
+.first p { font-weight: 500; font-size: 1.1875rem; line-height: 1.25; color: #b4b7bb; max-width: 24em; }
+.first .btn { background: #fff; color: #000; min-height: 4rem; font-size: 1.375rem; margin-top: 1.75rem; justify-content: space-between; }
+.first .btn.line { background: none; color: #fff; box-shadow: none; min-height: 3.5rem; margin-top: .25rem; font-size: 1.125rem; }
+/* 320 px at 200% text: a clock time, or anything beside a wide bullet, no longer fits. */
+@container (max-width: 12em) {
+  .sign h1 { --h: 1.25rem; } .sign.small h2 { --h: 1.125rem; }
+  .row:has(.clock, .tag, .bus, .plate) { grid-template-columns: 1fr; }
+  .row:has(.clock, .tag, .bus, .plate) .when { text-align: left; } .when.clock .cap { justify-content: flex-start; }
+  .row:has(.clock, .tag, .bus, .plate) .txt { grid-row: auto; }
+}
+
+/* A badge with a word in it is wide: with large text the time goes under it, on a 390 px phone too. */
+@container (max-width: 13em) {
+  .row:has(.word) { grid-template-columns: 1fr; }
+  .row:has(.word) .when { text-align: left; } .row:has(.word) .when.clock .cap { justify-content: flex-start; }
+  .row:has(.word) .txt { grid-row: auto; }
+}
+
+/* ---- Motion ---- */
+.sign.loading::before { transform-origin: left; animation: draw 1.2s cubic-bezier(.3,0,.2,1) infinite; }
+@keyframes draw { from { transform: scaleX(0); } 70%, to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .sign.loading::before { animation: none; } * { transition: none !important; } }
+
+/* ---- App shell: what the static mockups do not need ---- */
+#app, #app > div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.station { min-width: 0; }
+.sign h1:focus { outline: none; }
+.band p + p { margin-top: .25rem; }
+.board .foot { font-weight: 500; font-size: 1rem; padding: .5rem 0 .75rem; border-top: 1px solid var(--hair); color: var(--ink-2); }
+.near-note { padding: .75rem 0; }
+.strip.filter .b { pointer-events: none; }
+/* A bullet with no line colour must still show on the black sign. */
+.sign .b:not([style]) { --c: #fff; --t: #000; }
+/* A long word at very large text must not push the arrow off the sign. */
+.sign h2 button > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.sign.small h2 button { padding-bottom: .25rem; }
+.info .open[hidden] { display: none; }
+
+/* NJ Transit's badges are wide: on a 320 px phone a narrower gap keeps "Center" in one piece. */
+@container (max-width: 21em) { .row:has(.tag) { column-gap: .5rem; } }
+
+/* An operator's alert can hold several notices, one to a line. */
+.info .long { white-space: pre-line; }
+/* The number and its unit already have a space between them. */
+.when .u { margin-left: .1875rem; }
+.when.clock .u { margin-left: .0625rem; }
+.row:focus, .info .alert:focus, .info .notice:focus { outline-offset: 2px; }
+
+/* ---- Accessibility and device fit ---- */
+/* The bar never covers what has focus, and stays one short row at any text size. */
+html { scroll-padding-bottom: 5rem; scroll-padding-top: env(safe-area-inset-top); }
+.bar div { flex-wrap: nowrap; }
+.bar button { flex: 1 1 0; min-width: 0; justify-content: center; font-size: min(1.125rem, 6vw); padding-inline: .5rem; }
+/* Clear of the clock, the camera and rounded corners; black behind the clock. */
+#app { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+html::before { content: ""; position: fixed; z-index: 3; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #000; }
+/* Text enlarged on its own (Android) must not be clipped by boxes sized for smaller text. */
+.b.tag, .b.pill, .b.bus { height: auto; min-height: 2rem; min-width: 3.75rem; }
+.b.bus { min-height: 2.25rem; }
+/* Forced colours: the black signs and the line colours stay; choices are still marked. */
+.btn { border: 2px solid transparent; }
+@media (forced-colors: active) {
+  .sign, .bar, .b { forced-color-adjust: none; }
+  .seg [aria-pressed=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+.when .cap.at { display: block; font-size: .9375rem; font-weight: 500; margin-top: .25rem; }
+/* At 300% text on a narrow phone long words break rather than widen the page. */
+.band { grid-template-columns: auto minmax(0, 1fr); }
+@container (max-width: 12em) {
+  main > * { --gutter: .5rem; }
+  .band, .row, .note, .sign, .more, .sect, .near-note, .dir { overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
+  .band { grid-template-columns: minmax(0, 1fr); } .band p { grid-column: 1; }
+  .dest { text-wrap: wrap; font-size: 1.0625rem; }
+  .row:not(.info) { grid-template-columns: minmax(0, 1fr); }
+  .row:not(.info) .when { text-align: left; } .row:not(.info) .txt { grid-row: auto; }
+}
+.bar button { min-height: min(3.5rem, max(56px, 22vw)); gap: min(.625rem, 2.5vw); padding-inline: min(.5rem, 2vw); }
+.bar svg { width: min(1.5rem, 8vw); height: min(1.5rem, 8vw); }
+@container (max-width: 12em) {
+  .b.tag, .b.pill, .b.bus { min-width: 0; }
+  .then .nb { white-space: normal; }
+  .state, .meta span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+}
+/* The row that offers the nearest station sits on the board, with its margin. */
+main .more[data-key=nearest] { padding-inline: var(--gutter); background: var(--board); border-top: 0; }
+/* The first screen, at any text size. */
+.first, .first * { min-width: 0; }
+.first .name, .first h1, .first p, .first .btn { overflow-wrap: anywhere; }
+/* A screen with no bottom bar keeps its last button clear of the phone's navigation bar. */
+main:last-child { padding-bottom: env(safe-area-inset-bottom); }
+/* Large text in the bar: the icon moves above its label, so the label can grow (designer's spec). */
+.bar { container-type: inline-size; }
+@container (max-width: 17em) {
+  .bar button { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: .125rem; padding: .375rem .125rem; min-height: 56px; font-size: min(1.125rem, 11.25vw); white-space: nowrap; }
+  .bar button svg { width: min(1.375rem, 8vw); height: min(1.375rem, 8vw); }
+  .bar .ing { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* Less side padding in rows, so the widest code (MOBO) keeps the column's width. */
+.row > .b.tag { padding-inline: .15rem; }
+
+/* Every badge of a kind in a list is as wide as the widest, so that the names start in one line. Last, so
+   that it wins over the shapes' own widths. */
+.b.word:not(.sm):not(.md) { min-width: 5rem; }
+@container (max-width: 12em) { .b.word { max-width: 100%; white-space: normal; height: auto; } .b.word.sm { height: auto; } }
+
+/* The clock and the age of the times, on a line of their own; it breaks after "now," first. */
+.meta .clk { flex: 1 0 100%; } .clk i { font-style: normal; display: inline-grid; }
+/* Room for the longest wording, so that the line breaks in the same place whatever it says. */
+.clk i > span, .clk i::after { grid-area: 1 / 1; }
+.clk i::after { content: "refreshed 50 sec ago"; visibility: hidden; }
+
+/* ---- Pull down to refresh ---- */
+html, body { overscroll-behavior-y: contain; } /* or the browser reloads the page as well */
+.pull { background: var(--enamel); color: var(--on-enamel); overflow: hidden; display: flex; align-items: flex-end; justify-content: flex-start;
+  height: 0; padding-inline: var(--gutter, 1rem); font-size: min(1.125rem, 6vw); line-height: 1.1; white-space: nowrap; transition: height .15s; }
+.pull.drag { transition: none; }
+.pull span { padding-bottom: .5rem; }
+/* The strip is a child of the app like the screen, and must not stretch or stack as it does. */
+#app > .pull { flex: none; flex-direction: row; }
+
+/* The bar is fixed, so focusing its buttons must not scroll the page to clear the room kept for it. */
+.bar button { scroll-margin-bottom: -6rem; }
+
+/* Station codes (Singapore): one pill, a part for each line. */
+.codes { display: inline-flex; flex-wrap: wrap; align-self: flex-start; margin-top: .5rem; border: 2px solid var(--on-enamel); border-radius: 1rem; overflow: hidden; font-size: 1.1875rem; line-height: 1; white-space: nowrap; }
+.codes span { flex: 1 0 auto; text-align: center; background: var(--c); color: var(--t); padding: .3125rem .625rem; forced-color-adjust: none; } .codes span + span { border-left: 2px solid var(--on-enamel); }
+
+/* ---- The "Theme" page: one choice of several, each with a small sample ---- */
+.themes button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .25rem .875rem; align-items: center; width: 100%; min-height: 5rem; padding: .75rem 0; border-top: 1px solid var(--hair); }
+.themes > button:first-child { border-top: 0; }
+.themes .mark { width: 1.5rem; height: 1.5rem; border: 2px solid var(--ink); border-radius: 50%; } .themes [aria-checked=true] .mark { box-shadow: inset 0 0 0 4px var(--board); background: var(--ink); }
+.themes .dest, .themes .sub { display: block; }
+.themes .sub { font-weight: 500; font-size: 1rem; line-height: 1.2; color: var(--ink-2); margin-top: .1875rem; }
+.mini { display: block; width: 6.5rem; max-width: 100%; font-family: var(--font); border: 1px solid var(--hair); overflow: hidden; }
+.mini .dir { display: block; }
+.mini .sign { --gutter: .5rem; padding-top: .375rem; font-size: 1.125rem; line-height: 1.1; letter-spacing: -.02em; padding-bottom: min(var(--sign-foot), .375rem); }
+.mini .sign::before { margin: var(--rule-above-mini) -.5rem var(--rule-below-mini); }
+.mini.mini .dir { margin: 0; font-size: .875rem; border: 0; padding: .3125rem .5rem; white-space: nowrap; background-color: var(--dir-bg-mini); color: var(--dir-ink); }
+@container (max-width: 16rem) { .themes button { grid-template-columns: auto minmax(0, 1fr); } .mini { grid-column: 2; } }
+@media (forced-colors: active) { .themes [aria-checked=true] .mark { forced-color-adjust: none; background: Highlight; } }
+
+/* A station's name never breaks inside a word, at any text size: it gets smaller instead (--long above, then ui/fit.ts). */
+.sign h1, .sign h2, .sign h2 button > span, .dest { hyphens: manual; overflow-wrap: normal; min-width: 0; }

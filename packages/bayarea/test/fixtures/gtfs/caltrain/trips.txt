@@ -1,0 +1,13 @@
+route_id,service_id,trip_id,trip_headsign,direction_id
+77119,c_71742_b_86200_d_31,101,San Francisco,0
+77119,c_71743_b_none_d_0,M101,San Francisco,0
+77120,c_71742_b_86200_d_96,633,San Francisco,0
+77120,c_71742_b_86200_d_96,627,San Francisco,0
+77120,c_71742_b_86200_d_96,631,San Francisco,0
+77120,c_71742_b_86200_d_96,624,San Jose Diridon,1
+77120,c_71742_b_86200_d_96,628,San Jose Diridon,1
+77120,c_71742_b_86200_d_96,626,Tamien,1
+77120,c_71742_b_86200_d_96,630,Tamien,1
+77121,c_71742_b_86200_d_31,417,San Francisco,0
+77122,c_71742_b_86200_d_31,527,San Francisco,0
+77123,c_71742_b_86200_d_31,814,Gilroy,1

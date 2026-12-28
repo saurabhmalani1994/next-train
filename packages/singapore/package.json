@@ -1,0 +1,15 @@
+{
+  "name": "@train-time/singapore",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./stations-sg.json": "./data/stations-sg.json"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "refresh": "node scripts/refresh.ts"
+  },
+  "dependencies": { "@train-time/shared": "0.0.0" }
+}

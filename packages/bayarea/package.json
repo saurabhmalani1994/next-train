@@ -1,0 +1,23 @@
+{
+  "name": "@train-time/bayarea",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./live": "./src/live-index.ts",
+    "./bart/*": "./data/bart/*",
+    "./caltrain/*": "./data/caltrain/*"
+  },
+  "scripts": {
+    "build": "node scripts/refresh.ts",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@train-time/shared": "*"
+  },
+  "devDependencies": {
+    "@train-time/data": "*"
+  }
+}

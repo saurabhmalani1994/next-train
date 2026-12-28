@@ -1,0 +1,224 @@
+name: Publish web app
+
+# Refuses to run in a private repository. Before the first run: set Settings > Pages >
+# Source to "GitHub Actions", and add the repository variable WORKER_URL (Settings > Secrets and
+# variables > Actions > Variables) once the Worker is deployed, and the secret PRIVATE_WORDS (same page, Secrets):
+# the names that must never be published, separated by commas. Without that secret nothing is published.
+# CI must have passed on the commit being published. Once the data refresh is on, it starts this every day.
+#
+# NJ Transit's timetable is not in the repository. It is downloaded and built here, and if that fails, or the
+# timetable is much smaller than the one published last, or that one is no longer kept, nothing is published and the
+# site that is online stays.
+# The repository variable NJ_TRANSIT must say "on" or "off". Off means that nothing of NJ Transit is downloaded or
+# published. There is no default, so that it is never left out by mistake. MUNI is the same for San Francisco's Muni,
+# whose timetable is not in the repository either. BART and Caltrain are, and every version must have them.
+on:
+  workflow_dispatch:
+    inputs:
+      accept_smaller_timetable:
+        description: Publish although NJ Transit's timetable is much smaller than the last one, or cannot be compared with it. Look at njtransit.com first.
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read # to see whether CI passed, and to read the data of the last published version
+      pages: read # to see where the app is published
+    outputs:
+      muni: ${{ steps.muni.outputs.note }}
+      muni_kind: ${{ steps.muni.outputs.kind }}
+    steps:
+      - name: Only from a public repository's main branch
+        env:
+          PRIVATE: ${{ github.event.repository.private }}
+          REF: ${{ github.ref }}
+        run: |
+          [ "$PRIVATE" = false ] || { echo "::error::The repository is not public yet, so nothing was published."; exit 1; }
+          [ "$REF" = refs/heads/main ] || { echo "::error::Publish from main, not $REF."; exit 1; }
+      - name: NJ Transit and Muni must be switched on or off, on purpose
+        env:
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          MUNI: ${{ vars.MUNI }}
+        run: |
+          unset_any=
+          for name in NJ_TRANSIT MUNI; do
+            case "${!name}" in
+              on | off) echo "$name is ${!name}." ;;
+              *) echo "::error::Set the repository variable $name to on (its operator lets this app use its data) or off (publish without it)."; unset_any=1 ;;
+            esac
+          done
+          [ -z "$unset_any" ]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: CI must have passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.event != "pull_request")] | length')
+          [ "$passed" -gt 0 ] || { echo "::error::CI has not passed on $GITHUB_SHA. Run it first."; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Nothing private in main's files or history
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+        run: node scripts/release-check.ts --history HEAD
+      - name: Fetch the timetable of the last published version, to compare with
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIP: ${{ inputs.accept_smaller_timetable }}
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+        run: |
+          if [ "$NJ_TRANSIT" = off ]; then echo "NJ Transit is off."; exit 0; fi
+          if [ "$SKIP" = true ]; then echo "::warning::Not compared with the last timetable, as asked."; exit 0; fi
+          scripts/last-timetable.sh "$RUNNER_TEMP/previous"
+      - name: Build NJ Transit's timetable, up to three tries
+        env:
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+        run: |
+          if [ "$NJ_TRANSIT" = off ]; then echo "NJ Transit is off."; exit 0; fi
+          for try in 1 2 3; do
+            npm run build:njt -w @train-time/data && exit 0
+            echo "::warning::Try $try failed"
+            [ "$try" = 3 ] || sleep 60
+          done
+          exit 1
+      - name: The timetable must be whole, and not about to expire
+        env:
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+        run: |
+          if [ "$NJ_TRANSIT" = off ]; then echo "NJ Transit is off."; exit 0; fi
+          previous=()
+          if [ -d "$RUNNER_TEMP/previous" ]; then previous=(--previous "$RUNNER_TEMP/previous"); fi
+          node scripts/check-data.ts --built --min-days 7 "${previous[@]}"
+      - name: Build Muni's timetable, up to three tries
+        env:
+          MUNI: ${{ vars.MUNI }}
+        run: |
+          if [ "$MUNI" = off ]; then echo "Muni is off."; exit 0; fi
+          # Also from a file that ends or has ended, like BART's and Caltrain's below. The next step says so on the run's page.
+          for try in 1 2 3; do
+            npm run build -w @train-time/bayarea -- --only=muni --accept-ending && exit 0
+            echo "::warning::Try $try failed"
+            [ "$try" = 3 ] || sleep 60
+          done
+          echo "::error::Muni's timetable could not be built. If its file stays broken, set the repository variable MUNI to off."
+          exit 1
+      # SFMTA's file may have been cut short. The timetable online then stays, and the last job tells somebody.
+      - name: Keep the Muni timetable that is online if the new one ends earlier
+        id: muni
+        env:
+          MUNI: ${{ vars.MUNI }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$MUNI" = off ]; then echo "Muni is off."; exit 0; fi
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          node scripts/keep-muni.ts "$site"
+      # One that ends soon, or has ended, is a warning only: the version online has the same one, and NJ Transit's new
+      # timetable must still go out.
+      - name: The Bay Area's timetables must be whole; says when they end
+        env:
+          MUNI: ${{ vars.MUNI }}
+        run: |
+          systems=(bart caltrain)
+          if [ "$MUNI" = on ]; then systems+=(muni); fi
+          node scripts/check-bayarea.ts "${systems[@]}"
+      - name: Build
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          MUNI: ${{ vars.MUNI }}
+        run: scripts/build-web.sh "$RUNNER_TEMP/web"
+      - run: npx playwright install --only-shell chromium
+      - name: Whole journeys, and a visit to exactly what will be published
+        env:
+          E2E_PUBLISHED: ${{ runner.temp }}/web
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          MUNI: ${{ vars.MUNI }}
+          WORKER_URL: ${{ vars.WORKER_URL }}
+        run: npm run e2e
+      - name: Nothing private in what will be published
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+        run: node scripts/release-check.ts --dir "$RUNNER_TEMP/web"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: vars.NJ_TRANSIT == 'on'
+        with:
+          name: timetable
+          path: packages/data/dist-built
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Publishing went on, so without this nobody would see it.
+  alert:
+    needs: build
+    if: needs.build.outputs.muni != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open an issue, or add to the open one if there is something new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Muni's timetable needs a look
+          KIND: ${{ needs.build.outputs.muni_kind }}
+          BODY: "${{ needs.build.outputs.muni }} See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+        run: node scripts/tell.mjs
+
+  # Only if all went well. The next problem then opens a new issue. If this fails, the run stays green.
+  solved:
+    needs: [build, deploy]
+    if: needs.build.outputs.muni == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Close the issue that an earlier run opened
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Muni's timetable needs a look
+          SOLVED: "Works again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+        run: node scripts/tell.mjs

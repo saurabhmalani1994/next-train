@@ -1,0 +1,35 @@
+{
+  "stations": 30,
+  "lastDate": "20270131",
+  "departures": {
+    "sunday": 1486,
+    "weekday": 2030,
+    "saturday": 1486
+  },
+  "lines": {
+    "Local Northbound, weekday": 37,
+    "Local Southbound, weekday": 38,
+    "Limited Northbound, weekday": 8,
+    "Limited Southbound, weekday": 7,
+    "Express Northbound, weekday": 7,
+    "Express Southbound, weekday": 7,
+    "South County Northbound, weekday": 4,
+    "South County Southbound, weekday": 4,
+    "Local Northbound, sunday": 33,
+    "Local Southbound, sunday": 33,
+    "Limited Northbound, sunday": 0,
+    "Limited Southbound, sunday": 0,
+    "Express Northbound, sunday": 0,
+    "Express Southbound, sunday": 0,
+    "South County Northbound, sunday": 0,
+    "South County Southbound, sunday": 0,
+    "Local Northbound, saturday": 33,
+    "Local Southbound, saturday": 33,
+    "Limited Northbound, saturday": 0,
+    "Limited Southbound, saturday": 0,
+    "Express Northbound, saturday": 0,
+    "Express Southbound, saturday": 0,
+    "South County Northbound, saturday": 0,
+    "South County Southbound, saturday": 0
+  }
+}

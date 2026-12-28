@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The clock from the app icon alone: Android crops the splash image to a circle, which would cut the line. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="560"
+    android:viewportHeight="560">
+    <group
+        android:translateX="24"
+        android:translateY="-4">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M116,284 A140,140 0 1 0 396,284 A140,140 0 1 0 116,284 Z M239,186 H273 V282.4 L334.7,319.4 L317.3,348.6 L239,301.6 Z" />
+    </group>
+</vector>

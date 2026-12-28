@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every 30 minutes is as often as Android lets a widget renew itself. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget"
+    android:minWidth="@dimen/widget_least_width"
+    android:minHeight="110dp"
+    android:minResizeWidth="@dimen/widget_least_width"
+    android:minResizeHeight="110dp"
+    android:previewLayout="@layout/widget_preview_small"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

@@ -1,0 +1,5 @@
+trip_id,stop_id,arrival_time,departure_time,stop_sequence
+MADE-1038-Sunday_000600_1,127S,00:40:00,00:40:00,25
+MADE-1038-Sunday_002600_1,127S,01:00:00,01:00:00,25
+MADE-2044-Saturday_001650_2,127S,01:10:00,01:10:00,32
+MADE-SI017-Saturday_000600_SI,S31S,00:05:00,00:05:00,1

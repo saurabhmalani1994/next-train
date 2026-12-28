@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- docs/design/icon.svg fitted to the 72dp every launcher shows. The clock hands are a hole, so the
+     same drawing works as the one-colour themed icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.140625"
+        android:scaleY="0.140625"
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M-128,84 H640 V96 H-128 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M116,284 A140,140 0 1 0 396,284 A140,140 0 1 0 116,284 Z M239,186 H273 V282.4 L334.7,319.4 L317.3,348.6 L239,301.6 Z" />
+    </group>
+</vector>

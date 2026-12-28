@@ -1,0 +1,5 @@
+route_id,trip_id,service_id,trip_headsign,direction_id,shape_id
+1,MADE-1038-Sunday_000600_1,Sunday,Cedar Ferry,1,S1
+1,MADE-1038-Sunday_002600_1,Sunday,Cedar Ferry,1,S1
+2,MADE-2044-Saturday_001650_2,Saturday,Dogwood Av-College,1,S2
+SI,MADE-SI017-Saturday_000600_SI,Saturday,Elm Point,1,S3

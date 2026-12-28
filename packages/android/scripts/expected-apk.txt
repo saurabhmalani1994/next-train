@@ -1,0 +1,80 @@
+== AndroidManifest
+manifest package="app.traintime"
+  uses-sdk minSdkVersion(0x0101020c)=26 targetSdkVersion(0x01010270)=37
+  uses-permission name(0x01010003)="android.permission.INTERNET"
+  uses-permission name(0x01010003)="android.permission.ACCESS_COARSE_LOCATION"
+  uses-permission name(0x01010003)="android.permission.ACCESS_FINE_LOCATION"
+  uses-permission name(0x01010003)="android.permission.POST_NOTIFICATIONS"
+  uses-permission name(0x01010003)="android.permission.FOREGROUND_SERVICE"
+  uses-permission name(0x01010003)="android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+  uses-permission name(0x01010003)="android.permission.POST_PROMOTED_NOTIFICATIONS"
+  uses-feature name(0x01010003)="android.hardware.location" required(0x0101028e)=false
+  uses-feature name(0x01010003)="android.hardware.location.gps" required(0x0101028e)=false
+  application theme(0x01010000)=@style/AppTheme.NoActionBar label(0x01010001)=@string/app_name icon(0x01010002)=@mipmap/ic_launcher allowBackup(0x01010280)=false supportsRtl(0x010103af)=true extractNativeLibs(0x010104ea)=false usesCleartextTraffic(0x010104ec)=false networkSecurityConfig(0x01010527)=@xml/network_security_config appComponentFactory(0x0101057a)="androidx.core.app.CoreComponentFactory" dataExtractionRules(0x0101063e)=@xml/data_extraction_rules
+    activity theme(0x01010000)=@style/AppTheme.Launch name(0x01010003)="app.traintime.MainActivity" exported(0x01010010)=true launchMode(0x0101001d)=2 configChanges(0x0101001f)=0x00001ff4
+      intent-filter
+        action name(0x01010003)="android.intent.action.MAIN"
+        category name(0x01010003)="android.intent.category.LAUNCHER"
+    meta-data name(0x01010003)="app.traintime.TIMES_SERVER" value(0x01010024)="${timesServer}"
+    receiver label(0x01010001)=@string/widget_label name(0x01010003)="app.traintime.TimesWidget" enabled(0x0101000e)=${hasTimesServer} exported(0x01010010)=false
+      intent-filter
+        action name(0x01010003)="android.appwidget.action.APPWIDGET_UPDATE"
+      meta-data name(0x01010003)="android.appwidget.provider" resource(0x01010025)=@xml/widget_wide
+    receiver label(0x01010001)=@string/widget_label name(0x01010003)="app.traintime.SmallTimesWidget" enabled(0x0101000e)=${hasTimesServer} exported(0x01010010)=false
+      intent-filter
+        action name(0x01010003)="android.appwidget.action.APPWIDGET_UPDATE"
+      meta-data name(0x01010003)="android.appwidget.provider" resource(0x01010025)=@xml/widget_small
+    service name(0x01010003)="app.traintime.FollowService" enabled(0x0101000e)=${hasTimesServer} exported(0x01010010)=false foregroundServiceType(0x01010599)=0x00000001
+    uses-library name(0x01010003)="androidx.window.extensions" required(0x0101028e)=false
+    uses-library name(0x01010003)="androidx.window.sidecar" required(0x0101028e)=false
+    provider name(0x01010003)="androidx.startup.InitializationProvider" exported(0x01010010)=false authorities(0x01010018)="app.traintime.androidx-startup"
+      meta-data name(0x01010003)="androidx.emoji2.text.EmojiCompatInitializer" value(0x01010024)="androidx.startup"
+      meta-data name(0x01010003)="androidx.lifecycle.ProcessLifecycleInitializer" value(0x01010024)="androidx.startup"
+      meta-data name(0x01010003)="androidx.profileinstaller.ProfileInstallerInitializer" value(0x01010024)="androidx.startup"
+    receiver name(0x01010003)="androidx.profileinstaller.ProfileInstallReceiver" permission(0x01010006)="android.permission.DUMP" enabled(0x0101000e)=true exported(0x01010010)=true directBootAware(0x01010505)=false
+      intent-filter
+        action name(0x01010003)="androidx.profileinstaller.action.INSTALL_PROFILE"
+      intent-filter
+        action name(0x01010003)="androidx.profileinstaller.action.SKIP_FILE"
+      intent-filter
+        action name(0x01010003)="androidx.profileinstaller.action.SAVE_PROFILE"
+      intent-filter
+        action name(0x01010003)="androidx.profileinstaller.action.BENCHMARK_OPERATION"
+== network_security_config
+network-security-config
+  base-config cleartextTrafficPermitted=false
+    trust-anchors
+      certificates src="system"
+== data_extraction_rules
+data-extraction-rules
+  cloud-backup
+    exclude domain="root" path="."
+    exclude domain="file" path="."
+    exclude domain="database" path="."
+    exclude domain="sharedpref" path="."
+    exclude domain="external" path="."
+    exclude domain="device_root" path="."
+    exclude domain="device_file" path="."
+    exclude domain="device_database" path="."
+    exclude domain="device_sharedpref" path="."
+  device-transfer
+    exclude domain="root" path="."
+    exclude domain="file" path="."
+    exclude domain="database" path="."
+    exclude domain="sharedpref" path="."
+    exclude domain="external" path="."
+    exclude domain="device_root" path="."
+    exclude domain="device_file" path="."
+    exclude domain="device_database" path="."
+    exclude domain="device_sharedpref" path="."
+  cross-platform-transfer platform="ios"
+    exclude domain="root" path="."
+    exclude domain="file" path="."
+    exclude domain="database" path="."
+    exclude domain="sharedpref" path="."
+    exclude domain="external" path="."
+    exclude domain="device_root" path="."
+    exclude domain="device_file" path="."
+    exclude domain="device_database" path="."
+    exclude domain="device_sharedpref" path="."
+    platform-specific-params bundleId="none" contentVersion="none" teamId="none"

@@ -1,0 +1,6 @@
+route_id,route_short_name,route_type,route_color,route_text_color
+1,Yellow-S,1,FFFF33,000000
+2,Yellow-N,1,FFFF33,000000
+7,Red-S,1,FF0000,FFFFFF
+20,Grey-S,1,B0BEC7,000000
+BB-B,BridgeB,3,000000,FFFFFF

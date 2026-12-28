@@ -1,0 +1,10 @@
+/* The Android app's own row and the widget's page. The choices look like those of the theme. */
+.follow .more { flex-wrap: nowrap; }
+.follow .more > span { min-width: 0; }
+.follow strong, .follow .sub { display: block; }
+.follow .sub { font-weight: 500; font-size: 1rem; line-height: 1.2; color: var(--ink-2); }
+/* Its height is no more than the row's two lines, so that the page does not jump when it comes. */
+.follow [data-action=stop-following] { margin: -.375rem 0 -.375rem auto; min-width: 3rem; min-height: 3rem; padding-left: .75rem; font-weight: 700; text-align: right; }
+[data-key=open-widget] { flex-wrap: nowrap; }
+[data-key=open-widget] > span { min-width: 0; overflow-wrap: anywhere; }
+[data-key=open-widget] > svg { flex: none; }

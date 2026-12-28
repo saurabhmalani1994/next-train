@@ -1,0 +1,216 @@
+name: Android APK
+
+# Manual only. The sign job holds the key that every update of the app must be signed with.
+on:
+  workflow_dispatch:
+    inputs:
+      write_checksums:
+        description: After changing a dependency, print a new gradle/verification-metadata.xml instead of checking against it
+        type: boolean
+        default: false
+      accept_ending_timetable:
+        description: Build although the timetable of BART, Caltrain or Muni, any of them, ends within a week or has ended
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs npm and Gradle packages, so it gets no secrets.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read # to read the timetable of the last published version
+    env:
+      WORKER_URL: ${{ vars.WORKER_URL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      # Builds that will not get the owner's key are marked, because they cannot be updated.
+      SUFFIX: ${{ (github.ref != 'refs/heads/main' || vars.ANDROID_CERT_SHA256 == '') && '-test' || '' }}
+    steps:
+      - name: NJ Transit and Muni must be switched on or off, on purpose
+        env:
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          MUNI: ${{ vars.MUNI }}
+        run: |
+          unset_any=
+          for name in NJ_TRANSIT MUNI; do
+            case "${!name}" in
+              on | off) echo "$name is ${!name}." ;;
+              *) echo "::error::Set the repository variable $name to on (its operator lets this app use its data) or off (publish without it)."; unset_any=1 ;;
+            esac
+          done
+          [ -z "$unset_any" ]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: 9.8.2
+          cache-provider: basic
+
+      - name: The published site must answer as the app needs it to, if the app is to fetch newer timetables
+        run: node packages/android/scripts/site.mjs
+      - name: Say so if the site lacks a timetable that this app will have
+        if: vars.SITE_URL != ''
+        env:
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          MUNI: ${{ vars.MUNI }}
+        run: |
+          folders=()
+          if [ "$NJ_TRANSIT" = on ]; then folders+=(njt); fi
+          if [ "$MUNI" = on ]; then folders+=(bayarea/muni); fi
+          for folder in "${folders[@]}"; do
+            curl -fsS --max-time 30 -o /dev/null "$SITE_URL/$folder/newest.json" ||
+              echo "::warning::The site has no $folder/newest.json, so installed apps find no newer timetable there. Publish the web app with it switched on."
+          done
+
+      - name: Fetch the timetable of the last published version, to compare with
+        if: vars.NJ_TRANSIT == 'on'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/last-timetable.sh "$RUNNER_TEMP/previous"
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # Downloaded for each build, because the timetable is not in the repository.
+      - name: Build NJ Transit's timetable
+        if: vars.NJ_TRANSIT == 'on'
+        run: npm run build:njt -w @train-time/data
+      - name: The timetable must be whole, and not about to expire
+        if: vars.NJ_TRANSIT == 'on'
+        run: |
+          previous=()
+          if [ -d "$RUNNER_TEMP/previous" ]; then previous=(--previous "$RUNNER_TEMP/previous"); fi
+          node scripts/check-data.ts --built --min-days 7 "${previous[@]}"
+
+      # A build is for one machine, so nothing is left over when Muni is off.
+      - name: Build Muni's timetable, up to three tries
+        if: vars.MUNI == 'on'
+        env:
+          ACCEPT: ${{ inputs.accept_ending_timetable }}
+        run: |
+          options=(--only=muni)
+          if [ "$ACCEPT" = true ]; then options+=(--accept-ending); fi
+          for try in 1 2 3; do
+            npm run build -w @train-time/bayarea -- "${options[@]}" && exit 0
+            echo "::warning::Try $try failed"
+            [ "$try" = 3 ] || sleep 60
+          done
+          echo "::error::Muni's timetable could not be built. If its file is about to end, tick the box to build all the same; the run then no longer stops for BART and Caltrain either, so look at their dates in it. If it stays broken, set the repository variable MUNI to off."
+          exit 1
+      - name: The Bay Area's timetables must be whole, and last another week
+        env:
+          MUNI: ${{ vars.MUNI }}
+          ACCEPT: ${{ inputs.accept_ending_timetable }}
+        run: |
+          systems=(bart caltrain)
+          if [ "$MUNI" = on ]; then systems+=(muni); fi
+          limit=(--min-days 7)
+          if [ "$ACCEPT" = true ]; then limit=(); fi
+          node scripts/check-bayarea.ts "${systems[@]}" "${limit[@]}"
+
+      - name: Build the web app
+        env:
+          VITE_WORKER_URL: ${{ vars.WORKER_URL }}
+          VITE_SITE_URL: ${{ vars.SITE_URL }}
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          REQUIRE_NJT: ${{ vars.NJ_TRANSIT == 'on' && '1' || '' }}
+        run: npm run build -w @train-time/web
+      - name: Nothing missing from it, and nothing that was switched off
+        env:
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          MUNI: ${{ vars.MUNI }}
+        run: node scripts/check-dist.ts packages/web/dist
+
+      - name: Copy the web app in and test the wrapper
+        run: npm run sync -w @train-time/android && npm test -w @train-time/android
+
+      - name: Test and build
+        working-directory: packages/android
+        env:
+          WRITE: ${{ inputs.write_checksums && '--write-verification-metadata sha256' || '' }}
+        # The version code must grow with every build, or Android refuses the update.
+        # $WRITE is unquoted on purpose: it is two words or none.
+        run: >
+          gradle --no-daemon $WRITE :app:testDebugUnitTest :app:assembleRelease
+          -PversionCode=${{ github.run_number }}
+          -PversionName=0.1.${{ github.run_number }}$SUFFIX
+
+      - name: Print the checksums
+        if: inputs.write_checksums
+        run: cat packages/android/gradle/verification-metadata.xml
+
+      - name: Print the merged manifest
+        run: cat packages/android/app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: packages/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  # A fresh machine that installs nothing. The check and the signing script come from the repo, so code
+  # that ran in the build job cannot change them or reach the key. It could still have changed the APK
+  # in a way the check does not look for.
+  sign:
+    needs: build
+    # A build whose downloads were not checked must never be signed.
+    if: ${{ !inputs.write_checksums }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Holds the key, and is limited to main in the repository settings. Other branches make test builds.
+    environment: ${{ github.ref == 'refs/heads/main' && vars.ANDROID_CERT_SHA256 != '' && 'android-signing' || '' }}
+    env:
+      APK: ${{ github.workspace }}/unsigned/app-release-unsigned.apk
+      SIGNED: train-time-${{ github.run_number }}${{ (github.ref != 'refs/heads/main' || vars.ANDROID_CERT_SHA256 == '') && '-test' || '' }}.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+          path: unsigned
+
+      - name: Check the contents
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          NJ_TRANSIT: ${{ vars.NJ_TRANSIT }}
+          MUNI: ${{ vars.MUNI }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 0.1.${{ github.run_number }}${{ (github.ref != 'refs/heads/main' || vars.ANDROID_CERT_SHA256 == '') && '-test' || '' }}
+        run: |
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2" \
+            node packages/android/scripts/check-apk.mjs "$APK"
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CERT_SHA256: ${{ github.ref == 'refs/heads/main' && vars.ANDROID_CERT_SHA256 || '' }}
+        run: bash packages/android/scripts/sign.sh "$APK" "$RUNNER_TEMP/$SIGNED"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/${{ env.SIGNED }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30

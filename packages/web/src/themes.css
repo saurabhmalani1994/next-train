@@ -1,0 +1,52 @@
+/* The Bay Area and Singapore themes, from docs/design/mockups/themes.css; DESIGN.md "Themes" explains every value.
+   New York's values are the defaults in styles.css. */
+@font-face { font-family: "Hind"; font-weight: 400 500; font-display: swap; size-adjust: 95%; src: url("./fonts/hind-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hind"; font-weight: 700; font-display: swap; size-adjust: 95%; src: url("./fonts/hind-latin-600-normal.woff2") format("woff2"); }
+
+:is([data-theme="bay-area"], [data-theme="singapore"]) { --font: "Overused Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif; --gutter: 1rem; --strip: #111;
+  --board: #fff; --ink: #1d1d1d; --ink-2: #4c4742; --flip: #000; --on-flip: #fff; --pale-edge: #4c4742; --on-enamel: #fff; --on-enamel-2: #fff;
+  --rule: #fff; --rule-h: 2px; --rule-order: 1; --rule-above: .625rem; --rule-below: 0px; --rule-above-small: .5rem; --rule-below-small: 0px; --rule-above-mini: .375rem; --rule-below-mini: 0px;
+  --sign-align: start; --sign-foot: 0px; --band-line: 0px; --dir-ink: #fff; --dir-line: var(--dir-bg); --dir-first: 0px; --dir-above: .5625rem; --dir-below: .3125rem; --dir-bg-mini: var(--dir-bg);
+  --num-bg: #fff; --num-ink: var(--dir-bg); --num-pad: .1875rem .4375rem 0; font-family: var(--font); color: var(--ink); letter-spacing: 0; }
+@supports (font-size-adjust: from-font) { :is([data-theme="bay-area"], [data-theme="singapore"]) { --font: "Hind", "Overused Grotesk", Arial, sans-serif; --letter: .59; }
+  :is([data-theme="bay-area"], [data-theme="singapore"]) .b > span { top: .1em; } }
+:is([data-theme="bay-area"], [data-theme="singapore"]) :is(h1, h2, .dir, .dest) { letter-spacing: -.012em; }
+:is([data-theme="bay-area"], [data-theme="singapore"]) .sign { padding-top: .625rem; }
+:is([data-theme="bay-area"], [data-theme="singapore"]) .sign > .strip { background: var(--strip); margin: 0 calc(var(--gutter) * -1); padding: .5rem var(--gutter); }
+:is([data-theme="bay-area"], [data-theme="singapore"]) .sign > .strip.filter { padding: .125rem calc(var(--gutter) - .375rem); } :is([data-theme="bay-area"], [data-theme="singapore"]) .sign > .strip.filter:has(.word, .bus) { padding-inline: calc(var(--gutter) - .1875rem); }
+:is([data-theme="bay-area"], [data-theme="singapore"]) .sign > .strip.filter[data-on] { --on-enamel: #fff; }
+:is([data-theme="bay-area"], [data-theme="singapore"]) .dir .num { display: inline-block; margin: -.1875rem 0 -.125rem .125rem; border-radius: 2px; }
+:is([data-theme="bay-area"], [data-theme="singapore"]) .panel { border-top-width: 2px; padding-block: .625rem .4375rem; }
+
+/* The second button of the first screen has a frame that can be seen on its black, whatever the theme's ink is. */
+:is([data-theme="bay-area"], [data-theme="singapore"]) .first .btn.line { color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+
+/* ---- Bay Area. Black with BART's blue; Muni's own crimson and blue; gold where only the historic F line stops ---- */
+[data-theme="bay-area"] { --wall: #d3cbc2; --hair: #b9b1a8; --enamel: #111; --on-enamel-2: #cfcac4; --dir-bg: #02529a; --dir-line: #fff; --dir-first: 2px; }
+[data-theme="bay-area"] :is(.sign, .panel)[data-system="muni"] { --enamel: #ab0232; --on-enamel: #fff; --on-enamel-2: #fff; }
+[data-theme="bay-area"] .sign[data-kind="historic"] { --enamel: #cd8b29; --on-enamel: #000; --on-enamel-2: #000; }
+[data-theme="bay-area"] :is(.sign, .panel)[data-system="bart"] ~ .board { --dir-bg: #0072ad; }
+
+/* ---- Singapore. The teal entrance signs, codes before the name, a yellow arrow; bus stops as the plate on the pole ---- */
+[data-theme="singapore"] { --wall: #e2e4e6; --hair: #bfc3c6; --enamel: #004750; --on-enamel-2: #d3e0e2; --dir-bg: #0b334b; --rule-h: 1px; }
+[data-theme="singapore"] .board .dir { border-top-width: 0; }
+[data-theme="singapore"] :is(.old, .loading)::before { height: 2px; }
+[data-theme="singapore"] .panel { border-top-width: 1px; }
+[data-theme="singapore"] .sign h2 svg { color: #ffd141; }
+[data-theme="singapore"] .sign:has(.codes) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 .75rem; }
+[data-theme="singapore"] .sign:has(.codes) > .meta { flex-basis: 100%; } [data-theme="singapore"] .sign:has(.codes)::before { flex: 0 0 calc(100% + 2 * var(--gutter)); }
+/* A nearby card is tapped anywhere along its name: it takes the rest of the line, or a line of its own under the codes. */
+[data-theme="singapore"] .sign.small:has(.codes) > h2 { flex: 1 1 auto; min-width: 0; }
+[data-theme="singapore"] .codes { order: -1; margin: 0 0 .375rem; align-self: center; } [data-theme="singapore"] .codes span { padding: .4375rem .625rem .1875rem; }
+[data-theme="singapore"] .sect { display: flex; justify-content: space-between; align-items: center; gap: .5rem; background: var(--dir-bg); color: #fff; padding: var(--dir-above) var(--gutter) var(--dir-below); margin-bottom: -.5rem; line-height: 1.1; }
+[data-theme="singapore"] .sect::after { content: ""; flex: none; width: 1.25rem; height: 1.25rem; margin-top: -.25rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd141' stroke-width='3'%3E%3Cpath d='M12 3v17M4.5 13 12 20.5 19.5 13'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* A blue band with the stop code, a pale band with the name and the services. */
+[data-theme="singapore"] .sign[data-system="sgbus"] { --enamel: #dfe8e3; --on-enamel: #1d1d1d; --on-enamel-2: #fff; --strip: transparent; --rule-above: 0px; --rule-below: .5rem; --rule-above-small: 0px; --rule-below-small: .125rem; padding: 0 var(--gutter) .5rem; }
+[data-theme="singapore"] .sign[data-system="sgbus"] > .meta { background: #1f7590; margin: 0 calc(var(--gutter) * -1); padding: .5rem var(--gutter) .3125rem; } [data-theme="singapore"] .sign[data-system="sgbus"] > .meta .state { color: #fff; }
+[data-theme="singapore"] .sign[data-system="sgbus"] > :is(h1, h2) { order: 2; } [data-theme="singapore"] .sign[data-system="sgbus"] > .strip { order: 3; padding-block: 0 .375rem; }
+[data-theme="singapore"] .sign[data-system="sgbus"] h2 svg { color: inherit; } [data-theme="singapore"] .sign[data-system="sgbus"] .b.bus { background: #1d1d1d; color: #fff; }
+
+@media (prefers-color-scheme: dark) {
+  :is([data-theme="bay-area"], [data-theme="singapore"]) { --board: #000; --ink: #fff; --ink-2: #c6c0b9; --flip: #fff; --on-flip: #000; --pale-edge: transparent; }
+  [data-theme="bay-area"] { --wall: #37332f; --hair: #46413c; } [data-theme="singapore"] { --wall: #232628; --hair: #45494c; --ink-2: #bcc1c4; }
+}

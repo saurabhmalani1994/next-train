@@ -1,0 +1,3 @@
+route_id,direction_id,direction
+6,0,North
+7,1,South

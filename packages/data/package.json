@@ -1,0 +1,23 @@
+{
+  "name": "@train-time/data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./njt": "./src/njt-lookup.ts",
+    "./csv": "./src/csv.ts",
+    "./zip": "./src/zip.ts",
+    "./test-zips": "./test/zips.ts",
+    "./stations.json": "./dist-data/stations.json",
+    "./full-stations.json": "./dist-built/stations.json",
+    "./njt-data/*": "./dist-built/njt/*"
+  },
+  "scripts": {
+    "build": "node src/build.ts",
+    "build:njt": "node src/build-njt.ts",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@train-time/shared": "*"
+  }
+}

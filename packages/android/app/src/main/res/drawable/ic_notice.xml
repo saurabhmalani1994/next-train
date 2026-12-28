@@ -1,0 +1,15 @@
+<!-- The app's clock. Android colors it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="280"
+    android:viewportHeight="280">
+    <group
+        android:translateX="-116"
+        android:translateY="-144">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M116,284 A140,140 0 1 0 396,284 A140,140 0 1 0 116,284 Z M239,186 H273 V282.4 L334.7,319.4 L317.3,348.6 L239,301.6 Z" />
+    </group>
+</vector>

@@ -1,0 +1,87 @@
+name: Check Singapore's stops
+
+# Once a month, asks LTA's public lists whether bus stops or stations have changed, and opens an issue if so.
+# Nothing is committed: the names are also part of the Worker, so new stops need a Worker deployment too.
+# Runs while the repository variable DATA_REFRESH is "on", and needs no key.
+on:
+  schedule:
+    - cron: "41 9 8 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: singapore
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || vars.DATA_REFRESH == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: cp packages/singapore/data/stations-sg.json "$RUNNER_TEMP/before.json"
+      - run: npm run refresh -w @train-time/singapore
+      - name: Compare, apart from the time it was made
+        id: compare
+        run: |
+          count() { jq -S '.stations[]' -c "$1" | sort; }
+          count "$RUNNER_TEMP/before.json" > "$RUNNER_TEMP/a"
+          count packages/singapore/data/stations-sg.json > "$RUNNER_TEMP/b"
+          changed=$(comm -3 "$RUNNER_TEMP/a" "$RUNNER_TEMP/b" | wc -l)
+          echo "$changed stop entries differ."
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  alert:
+    needs: check
+    if: always() && github.event_name == 'schedule' && (needs.check.result == 'failure' || needs.check.result == 'cancelled' || (needs.check.result == 'success' && needs.check.outputs.changed != '0'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open an issue, or add to the open one if there is something new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Singapore's stops have changed, or could not be checked
+          KIND: ${{ needs.check.result }}
+          BODY: "See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. If stops changed: run `npm run refresh -w @train-time/singapore`, commit the result, then deploy the Worker and publish the web app."
+        run: node scripts/tell.mjs
+
+  # Only if all went well. The next problem then opens a new issue. If this fails, the run stays green.
+  solved:
+    needs: check
+    if: github.event_name == 'schedule' && needs.check.outputs.changed == '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Close the issue that an earlier run opened
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Singapore's stops have changed, or could not be checked
+          SOLVED: "Works again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+        run: node scripts/tell.mjs

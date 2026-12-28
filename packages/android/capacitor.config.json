@@ -1,0 +1,21 @@
+{
+  "appId": "app.traintime",
+  "appName": "Train Time",
+  "webDir": "web",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "errorPath": "update.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "minWebViewVersion": 103,
+    "resolveServiceWorkerRequests": false
+  },
+  "displayFeatures": { "polyfill": false },
+  "plugins": {
+    "CapacitorHttp": { "disabled": true },
+    "CapacitorCookies": { "disabled": true },
+    "SystemBars": { "initialViewportFitValueHint": "cover" }
+  }
+}

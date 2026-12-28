@@ -1,0 +1,22 @@
+{
+ "odata.metadata": "http://datamall2.mytransport.sg/ltaodataservice/$metadata#TrainServicesAlerts",
+ "value": {
+  "Status": 2,
+  "AffectedSegments": [
+   {
+    "Line": "NEL",
+    "Direction": "HarbourFront",
+    "Stations": "NE8,NE7,NE6,NE5",
+    "FreePublicBus": "NE8,NE7,NE6,NE5",
+    "FreeMRTShuttle": "NE8,NE7,NE6,NE5",
+    "MRTShuttleDirection": "HarbourFront"
+   }
+  ],
+  "Message": [
+   {
+    "Content": "0742hrs : NEL - Additional travelling time of 15 minutes between Farrer Prak and Clarke Quay stations towards HarbourFront station due to a signal fault.",
+    "CreatedDate": "2026-12-21 07:42:19"
+   }
+  ]
+ }
+}

@@ -1,0 +1,57 @@
+apply plugin: 'com.android.application'
+
+// The same address the web app is built with. Without it the app has no widget and follows no station.
+def timesServer = System.getenv('WORKER_URL') ?: ''
+if (timesServer && !timesServer.startsWith('https://')) throw new GradleException('WORKER_URL must start with https://')
+
+android {
+    namespace = 'app.traintime'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // Permanent: Android treats a different ID as a different app. See README.
+        applicationId = 'app.traintime'
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = 37
+        // Android refuses to install a lower number over a higher one.
+        versionCode = (findProperty('versionCode') ?: '1') as int
+        versionName = findProperty('versionName') ?: '0.1.0'
+        manifestPlaceholders = [timesServer: timesServer, hasTimesServer: "${!timesServer.isEmpty()}".toString()]
+    }
+    buildTypes {
+        release {
+            // Left unsigned. The workflow signs it in a step that runs no third-party code.
+            debuggable = false
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // Would put the commit it was built from into the APK.
+            vcsInfo { include = false }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation "androidx.appcompat:appcompat:${rootProject.ext.androidxAppCompatVersion}"
+    implementation "androidx.core:core:${rootProject.ext.androidxCoreVersion}"
+    implementation 'androidx.core:core-splashscreen:1.2.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:5.20.0'
+}
+
+tasks.withType(Test).configureEach {
+    testLogging.exceptionFormat = 'full'
+}
+
+// A build without web files would install and then show an error page.
+tasks.named('preBuild') {
+    doFirst {
+        if (!file('src/main/assets/public/index.html').exists()) {
+            throw new GradleException('No web files. Run: npm run sync -w @train-time/android')
+        }
+    }
+}

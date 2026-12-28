@@ -1,0 +1,3 @@
+route_id,route_short_name,route_type,route_color,route_text_color
+6,Green-N,1,339933,FFFFFF
+7,Red-S,1,FF0000,FFFFFF

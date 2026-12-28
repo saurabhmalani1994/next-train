@@ -1,0 +1,3 @@
+#!/bin/sh
+# Rejects any identity but the project's before it enters the history.
+exec "$(git rev-parse --show-toplevel)/scripts/check-commits.sh" --message "$1"

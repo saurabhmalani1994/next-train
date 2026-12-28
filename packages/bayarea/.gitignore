@@ -1,0 +1,4 @@
+dist-data/
+data/*.lock
+data/*.tmp
+data/*.old
